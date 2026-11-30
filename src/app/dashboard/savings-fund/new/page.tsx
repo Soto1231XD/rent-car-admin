@@ -1,10 +1,7 @@
 import Link from "next/link";
-import SavingsFundForm from "@/components/savings-fund/SavingsFundForm";
-import { getCars, getClients } from "@/lib/api";
+import CashFundForm from "@/components/cash-fund/CashFundForm";
 
-export default async function NewSavingsFundEntryPage() {
-  const [cars, clients] = await Promise.all([getCars(), getClients()]);
-
+export default function NewCashFundMovementPage() {
   return (
     <div>
       <div className="mb-6">
@@ -20,7 +17,7 @@ export default async function NewSavingsFundEntryPage() {
         </h1>
       </div>
 
-      <SavingsFundForm mode="create" cars={cars} clients={clients} />
+      <CashFundForm mode="create" />
     </div>
   );
 }

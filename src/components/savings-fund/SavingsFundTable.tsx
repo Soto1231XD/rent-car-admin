@@ -8,6 +8,7 @@ import Pagination, { paginate } from "@/components/ui/Pagination";
 import { SavingsFundEntry } from "@/types/savings-fund";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency } from "@/lib/format-currency";
+import { getSavingsFundDifference } from "@/lib/savings-fund";
 
 type Props = {
   entries: SavingsFundEntry[];
@@ -89,7 +90,7 @@ export default function SavingsFundTable({ entries }: Props) {
 
         <tbody className="divide-y">
           {pagedEntries.map((entry) => {
-            const difference = entry.incomeAmount - entry.expenseAmount;
+            const difference = getSavingsFundDifference(entry);
 
             return (
               <tr key={entry.id} className="transition hover:bg-slate-50">
@@ -122,7 +123,7 @@ export default function SavingsFundTable({ entries }: Props) {
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
                     <Link
-                      href={`/dashboard/savings-fund/${entry.id}/edit`}
+                      href={`/dashboard/client-portfolio/${entry.id}/edit`}
                       className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
                     >
                       Editar
@@ -132,7 +133,7 @@ export default function SavingsFundTable({ entries }: Props) {
                       id={entry.id}
                       resourceType="savingsFundEntry"
                       resourceName={`el registro de ${entry.clientName} del ${formatDate(entry.date)}`}
-                      redirectTo="/dashboard/savings-fund"
+                      redirectTo="/dashboard/client-portfolio"
                     />
                   </div>
                 </td>

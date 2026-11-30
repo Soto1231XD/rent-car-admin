@@ -8,6 +8,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import {
   deleteAveoEntryResult,
   deleteCarResult,
+  deleteCashFundMovementResult,
   deleteClientResult,
   deleteExtraExpenseResult,
   deleteGeneralExpenseResult,
@@ -31,6 +32,7 @@ type ResourceType =
   | "quote"
   | "aveoEntry"
   | "savingsFundEntry"
+  | "cashFundMovement"
   | "membership";
 
 type DeleteResourceButtonProps = {
@@ -51,6 +53,7 @@ const deleteByType = {
   quote: deleteQuoteResult,
   aveoEntry: deleteAveoEntryResult,
   savingsFundEntry: deleteSavingsFundEntryResult,
+  cashFundMovement: deleteCashFundMovementResult,
   membership: deleteMembershipResult,
 };
 
@@ -64,7 +67,8 @@ const labels: Record<ResourceType, string> = {
   generalExpense: "gasto",
   quote: "cotización",
   aveoEntry: "registro de Aveo",
-  savingsFundEntry: "registro del fondo de ahorro",
+  savingsFundEntry: "registro de la cartera del cliente",
+  cashFundMovement: "movimiento del fondo de ahorro",
   membership: "membresía",
 };
 

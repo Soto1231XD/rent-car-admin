@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   TrendingUp,
   Users,
+  Wallet,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -132,6 +133,7 @@ const menu: (MenuLink | MenuCategory)[] = [
       { name: "Historial mensual", href: "/dashboard/monthly-history", icon: History },
       { name: "Control mensual", href: "/dashboard/monthly-breakdown", icon: TrendingUp },
       { name: "Carros aparte", href: "/dashboard/aveo", icon: NotebookText },
+      { name: "Cartera cliente", href: "/dashboard/client-portfolio", icon: Wallet },
       { name: "Fondo de ahorro", href: "/dashboard/savings-fund", icon: PiggyBank },
       { name: "Membresías", href: "/dashboard/memberships", icon: CreditCard },
     ],

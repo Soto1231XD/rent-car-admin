@@ -10,6 +10,7 @@ import { GeneralExpense } from "@/types/general-expense";
 import { AveoEntry } from "@/types/aveo";
 import { InsurancePolicy } from "@/types/insurance-policy";
 import { SavingsFundEntry } from "@/types/savings-fund";
+import { CashFundMovement, CashFundMovementType } from "@/types/cash-fund";
 import { Lead, LeadStatus } from "@/types/lead";
 import { Maintenance, MaintenanceFieldHistory } from "@/types/maintenance";
 import { Quote } from "@/types/quote";
@@ -650,6 +651,39 @@ export function updateSavingsFundEntryResult(
 
 export function deleteSavingsFundEntryResult(id: string) {
   return requestResult<SavingsFundEntry>(`/savings-fund/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export type SaveCashFundMovementPayload = {
+  date: string;
+  type: CashFundMovementType;
+  amount: number;
+  concept: string;
+  notes?: string;
+};
+
+export function createCashFundMovementResult(
+  payload: SaveCashFundMovementPayload
+) {
+  return requestResult<CashFundMovement>("/cash-fund", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCashFundMovementResult(
+  id: string,
+  payload: SaveCashFundMovementPayload
+) {
+  return requestResult<CashFundMovement>(`/cash-fund/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCashFundMovementResult(id: string) {
+  return requestResult<CashFundMovement>(`/cash-fund/${id}`, {
     method: "DELETE",
   });
 }

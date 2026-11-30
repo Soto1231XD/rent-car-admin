@@ -22,6 +22,7 @@ import {
   normalizeCurrencyValue,
   toMoneyNumber,
 } from "@/lib/format-currency";
+import { getSavingsFundDifference } from "@/lib/savings-fund";
 
 const optionalCurrencyNumber = z.preprocess((value) => {
   const normalizedValue = normalizeCurrencyValue(value);
@@ -98,7 +99,10 @@ export default function SavingsFundForm({
   const expenseValue = toMoneyNumber(
     expenseAmountInput as string | number | null | undefined
   );
-  const difference = incomeValue - expenseValue;
+  const difference = getSavingsFundDifference({
+    incomeAmount: incomeValue,
+    expenseAmount: expenseValue,
+  });
 
   const onInvalid = () => {
     const message = "Revisa los campos marcados antes de guardar el registro.";

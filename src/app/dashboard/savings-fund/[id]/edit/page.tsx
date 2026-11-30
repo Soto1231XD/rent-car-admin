@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SavingsFundForm from "@/components/savings-fund/SavingsFundForm";
-import { getCars, getClients, getSavingsFundEntry } from "@/lib/api";
+import CashFundForm from "@/components/cash-fund/CashFundForm";
+import { getCashFundMovement } from "@/lib/api";
 
 type Props = {
   params: Promise<{
@@ -9,15 +9,11 @@ type Props = {
   }>;
 };
 
-export default async function EditSavingsFundEntryPage({ params }: Props) {
+export default async function EditCashFundMovementPage({ params }: Props) {
   const { id } = await params;
-  const [entry, cars, clients] = await Promise.all([
-    getSavingsFundEntry(id),
-    getCars(),
-    getClients(),
-  ]);
+  const movement = await getCashFundMovement(id);
 
-  if (!entry) {
+  if (!movement) {
     notFound();
   }
 
@@ -36,13 +32,7 @@ export default async function EditSavingsFundEntryPage({ params }: Props) {
         </h1>
       </div>
 
-      <SavingsFundForm
-        mode="edit"
-        cars={cars}
-        clients={clients}
-        initialData={entry}
-        entryId={entry.id}
-      />
+      <CashFundForm mode="edit" initialData={movement} movementId={movement.id} />
     </div>
   );
 }

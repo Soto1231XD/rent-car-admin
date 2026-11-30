@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
-import SavingsFundTable from "@/components/savings-fund/SavingsFundTable";
+import CashFundTable from "@/components/cash-fund/CashFundTable";
 import SummaryCard from "@/components/ui/SummaryCard";
-import { getSavingsFundEntries } from "@/lib/api";
-import { getCurrentMonthRange, isWithinRange } from "@/lib/date-range";
+import { getCashFundMovements } from "@/lib/api";
 import { formatCurrency } from "@/lib/format-currency";
+import { getCashFundBalance } from "@/lib/cash-fund";
 
 type Props = {
   searchParams: Promise<{
@@ -14,20 +14,15 @@ type Props = {
 
 export default async function SavingsFundPage({ searchParams }: Props) {
   await searchParams;
-  const entries = await getSavingsFundEntries();
-  const { start, end } = getCurrentMonthRange();
+  const movements = await getCashFundMovements();
 
-  const monthlyEntries = entries.filter((entry) => isWithinRange(entry.date, start, end));
-  const monthlyDamage = monthlyEntries.reduce((sum, entry) => sum + entry.incomeAmount, 0);
-  const monthlyRepair = monthlyEntries.reduce((sum, entry) => sum + entry.expenseAmount, 0);
-  const monthlySavings = monthlyDamage - monthlyRepair;
-
-  // El fondo se va acumulando mes a mes, así que además del corte del mes se
-  // muestra cuánto se lleva ahorrado en total.
-  const totalSavings = entries.reduce(
-    (sum, entry) => sum + entry.incomeAmount - entry.expenseAmount,
-    0
-  );
+  const totalIncome = movements
+    .filter((movement) => movement.type === "INGRESO")
+    .reduce((sum, movement) => sum + movement.amount, 0);
+  const totalExpense = movements
+    .filter((movement) => movement.type === "SALIDA")
+    .reduce((sum, movement) => sum + movement.amount, 0);
+  const balance = getCashFundBalance(movements);
 
   return (
     <div>
@@ -38,9 +33,8 @@ export default async function SavingsFundPage({ searchParams }: Props) {
               Fondo de ahorro
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Por cada daño de un vehículo: cuánto se le cobró al cliente por
-              el daño y cuánto costó repararlo — la diferencia es el ahorro
-              que se guarda en el fondo.
+              Entradas y salidas de dinero de la empresa, con el concepto de
+              cada movimiento y el saldo acumulado.
             </p>
           </div>
 
@@ -48,34 +42,34 @@ export default async function SavingsFundPage({ searchParams }: Props) {
             href="/dashboard/savings-fund/new"
             className="inline-flex w-full justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm text-white sm:w-auto"
           >
-            Agregar registro
+            Agregar movimiento
           </Link>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <SummaryCard
-            title="Daño del mes"
-            value={formatCurrency(monthlyDamage)}
-            detail="Cobrado a clientes por daños"
+            title="Total ingresos"
+            value={formatCurrency(totalIncome)}
+            detail="Acumulado histórico"
             icon={<TrendingUp />}
           />
           <SummaryCard
-            title="Reparación del mes"
-            value={formatCurrency(monthlyRepair)}
-            detail="Gastado en reparar esos daños"
+            title="Total salidas"
+            value={formatCurrency(totalExpense)}
+            detail="Acumulado histórico"
             icon={<TrendingDown />}
           />
           <SummaryCard
-            title="Ahorro del mes"
-            value={formatCurrency(monthlySavings)}
-            detail={`${formatCurrency(totalSavings)} acumulado en total`}
+            title="Saldo actual"
+            value={formatCurrency(balance)}
+            detail="Ingresos - salidas"
             icon={<PiggyBank />}
-            highlight={monthlySavings >= 0 ? "positive" : "negative"}
+            highlight={balance >= 0 ? "positive" : "negative"}
           />
         </div>
       </div>
 
-      <SavingsFundTable entries={entries} />
+      <CashFundTable movements={movements} />
     </div>
   );
 }

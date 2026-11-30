@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { AveoEntry, AveoLedger } from "@/types/aveo";
 import { Car } from "@/types/car";
 import { SavingsFundEntry } from "@/types/savings-fund";
+import { CashFundMovement } from "@/types/cash-fund";
 import { Client } from "@/types/client";
 import { Membership } from "@/types/membership";
 import { ExtraExpense } from "@/types/extra-expense";
@@ -149,6 +150,16 @@ export async function getSavingsFundEntry(
   id: string
 ): Promise<SavingsFundEntry | null> {
   return request<SavingsFundEntry>(`/savings-fund/${id}`);
+}
+
+export async function getCashFundMovements(): Promise<CashFundMovement[]> {
+  return (await request<CashFundMovement[]>("/cash-fund")) ?? [];
+}
+
+export async function getCashFundMovement(
+  id: string
+): Promise<CashFundMovement | null> {
+  return request<CashFundMovement>(`/cash-fund/${id}`);
 }
 
 export async function getExtraExpense(
