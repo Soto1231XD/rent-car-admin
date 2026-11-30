@@ -231,6 +231,12 @@ export default function UnifiedRentalDocument({ rental, socialQrCodes }: Props) 
             {!!rental.extraFuelFee && (
               <Info label="Gasolina extra" value={formatMoney(rental.extraFuelFee)} />
             )}
+            {!!rental.transferFee && (
+              <Info
+                label="Traslado"
+                value={`${rental.transferLocation || "Traslado"} - ${formatMoney(rental.transferFee)}`}
+              />
+            )}
           </div>
         </section>
 

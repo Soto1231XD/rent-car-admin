@@ -54,6 +54,8 @@ const schema = z
     depositAmount: optionalCurrencyNumber,
     advancePayment: optionalCurrencyNumber,
     extraFuelFee: optionalCurrencyNumber,
+    transferLocation: z.string().optional(),
+    transferFee: optionalCurrencyNumber,
     renterType: z.enum(["CLIENTE", "COMISIONISTA"]),
     status: z.enum(["RESERVACION", "ACTIVO", "COMPLETADO", "CANCELADO"]),
     notes: z.string().optional(),
@@ -179,6 +181,10 @@ export default function RentalForm({
       advancePayment: formatCurrencyInputValue(initialData?.advancePayment ?? 0),
       extraFuelFee: formatCurrencyInputValue(
         initialData?.extraFuelFee ?? undefined
+      ),
+      transferLocation: initialData?.transferLocation ?? "",
+      transferFee: formatCurrencyInputValue(
+        initialData?.transferFee ?? undefined
       ),
       renterType: initialData?.renterType ?? "CLIENTE",
       status: initialData?.status ?? "RESERVACION",
@@ -981,6 +987,32 @@ export default function RentalForm({
               Opcional. Solo si se le cobra gasolina extra a este cliente;
               déjalo vacío o en 0 si no aplica. Si tiene un monto mayor a 0,
               aparece en el contrato de la renta.
+            </p>
+          </Field>
+        </div>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label="Traslado - ubicación" error={errors.transferLocation?.message}>
+            <input
+              type="text"
+              {...register("transferLocation")}
+              className="input"
+              placeholder="Ej. Aeropuerto de Cancún"
+            />
+          </Field>
+
+          <Field label="Traslado - costo" error={errors.transferFee?.message}>
+            <input
+              type="text"
+              inputMode="decimal"
+              {...register("transferFee")}
+              onInput={formatCurrencyInput}
+              className="input"
+              placeholder="0"
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Opcional, libre. Si tiene costo, aparece en el contrato de la
+              renta.
             </p>
           </Field>
         </div>

@@ -227,6 +227,14 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
                   amount={formatMoney(quote.returnFee)}
                 />
               )}
+              {!!quote.transferFee && (
+                <QuoteRow
+                  icon={<CalendarDays size={22} />}
+                  concept="Traslado"
+                  detail={quote.transferLocation || "Traslado acordado con el cliente."}
+                  amount={formatMoney(quote.transferFee)}
+                />
+              )}
             </tbody>
           </table>
         </div>
@@ -242,7 +250,11 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
         <div className="flex items-center justify-end px-6 py-5 print:px-3 print:py-3">
           <span className="text-3xl font-bold tracking-normal tabular-nums sm:text-4xl print:text-[20pt]">
             {formatMoney(
-              quote.totalPrice + quote.deposit + quote.deliveryFee + quote.returnFee
+              quote.totalPrice +
+                quote.deposit +
+                quote.deliveryFee +
+                quote.returnFee +
+                (quote.transferFee || 0)
             )}
           </span>
         </div>

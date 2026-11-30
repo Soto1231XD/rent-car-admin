@@ -55,8 +55,9 @@ export default async function QuoteDetailPage({ params, searchParams }: Props) {
             </h1>
 
             <p className="mt-1 text-sm text-slate-600">
-              Cotización para posible cliente. No está ligada a ningún cliente
-              ni renta registrada.
+              {quote.rental
+                ? "Cotización convertida en renta."
+                : "Cotización para posible cliente. No está ligada a ningún cliente ni renta registrada."}
             </p>
           </div>
 

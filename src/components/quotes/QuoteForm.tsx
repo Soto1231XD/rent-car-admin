@@ -33,6 +33,8 @@ const schema = z
     renterType: z.enum(["CLIENTE", "COMISIONISTA"]),
     deliveryFee: optionalCurrencyNumber,
     returnFee: optionalCurrencyNumber,
+    transferLocation: z.string().optional(),
+    transferFee: optionalCurrencyNumber,
     notes: z.string().optional(),
   })
   .refine((data) => data.endDate >= data.startDate, {
@@ -74,6 +76,8 @@ export default function QuoteForm({
       renterType: initialData?.renterType ?? "CLIENTE",
       deliveryFee: formatCurrencyInputValue(initialData?.deliveryFee),
       returnFee: formatCurrencyInputValue(initialData?.returnFee),
+      transferLocation: initialData?.transferLocation ?? "",
+      transferFee: formatCurrencyInputValue(initialData?.transferFee),
       notes: initialData?.notes ?? "",
     },
   });
@@ -84,11 +88,15 @@ export default function QuoteForm({
   const endDate = useWatch({ control, name: "endDate" });
   const deliveryFeeInput = useWatch({ control, name: "deliveryFee" });
   const returnFeeInput = useWatch({ control, name: "returnFee" });
+  const transferFeeInput = useWatch({ control, name: "transferFee" });
   const deliveryFeeValue = toMoneyNumber(
     deliveryFeeInput as string | number | null | undefined
   );
   const returnFeeValue = toMoneyNumber(
     returnFeeInput as string | number | null | undefined
+  );
+  const transferFeeValue = toMoneyNumber(
+    transferFeeInput as string | number | null | undefined
   );
   const selectedCar = useMemo(
     () => cars.find((car) => car.id === selectedCarId) ?? null,
@@ -223,6 +231,29 @@ export default function QuoteForm({
               placeholder="0"
             />
           </Field>
+
+          <Field label="Traslado - ubicación" error={errors.transferLocation?.message}>
+            <input
+              type="text"
+              {...register("transferLocation")}
+              className="input"
+              placeholder="Ej. Aeropuerto de Cancún"
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Opcional. Nombre libre del lugar del traslado.
+            </p>
+          </Field>
+
+          <Field label="Traslado - costo" error={errors.transferFee?.message}>
+            <input
+              type="text"
+              inputMode="decimal"
+              {...register("transferFee")}
+              onInput={formatCurrencyInput}
+              className="input"
+              placeholder="0"
+            />
+          </Field>
         </div>
       </section>
 
@@ -243,7 +274,7 @@ export default function QuoteForm({
           />
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-4">
+        <div className="mt-4 grid gap-4 md:grid-cols-5">
           <SummaryItem
             label="Depósito sugerido"
             value={quote?.deposit ? formatCurrency(quote.deposit) : "No definido"}
@@ -257,11 +288,19 @@ export default function QuoteForm({
             value={returnFeeValue > 0 ? formatCurrency(returnFeeValue) : "-"}
           />
           <SummaryItem
+            label="Traslado"
+            value={transferFeeValue > 0 ? formatCurrency(transferFeeValue) : "-"}
+          />
+          <SummaryItem
             label="Total a cubrir"
             value={
               quote
                 ? formatCurrency(
-                    quote.total + quote.deposit + deliveryFeeValue + returnFeeValue
+                    quote.total +
+                      quote.deposit +
+                      deliveryFeeValue +
+                      returnFeeValue +
+                      transferFeeValue
                   )
                 : "-"
             }

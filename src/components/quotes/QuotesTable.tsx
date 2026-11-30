@@ -58,7 +58,7 @@ export default function QuotesTable({ quotes }: Props) {
         <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
       }
     >
-      <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[820px] border-collapse text-left text-sm">
         <thead className="bg-slate-50 text-slate-600">
           <tr>
             <th className="px-6 py-4 font-semibold">Folio</th>
@@ -66,6 +66,7 @@ export default function QuotesTable({ quotes }: Props) {
             <th className="px-6 py-4 font-semibold">Periodo</th>
             <th className="px-6 py-4 font-semibold">Total</th>
             <th className="px-6 py-4 font-semibold">Generada</th>
+            <th className="px-6 py-4 font-semibold">Estado</th>
             <th className="px-6 py-4 font-semibold">Acciones</th>
           </tr>
         </thead>
@@ -87,6 +88,17 @@ export default function QuotesTable({ quotes }: Props) {
               </td>
               <td className="px-6 py-4 text-slate-700">
                 {formatDate(quote.createdAt ?? quote.startDate)}
+              </td>
+              <td className="px-6 py-4">
+                {quote.rental ? (
+                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    Convertida
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                    Pendiente
+                  </span>
+                )}
               </td>
               <td className="px-6 py-4">
                 <Link

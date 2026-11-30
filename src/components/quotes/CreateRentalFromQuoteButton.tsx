@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Client } from "@/types/client";
 import { Quote } from "@/types/quote";
 import CreateRentalFromQuoteModal from "@/components/quotes/CreateRentalFromQuoteModal";
@@ -26,6 +26,18 @@ export default function CreateRentalFromQuoteButton({ quote, clients }: Props) {
         <CheckCircle2 size={16} />
         Renta ya creada
       </Link>
+    );
+  }
+
+  if (!quote.carId) {
+    return (
+      <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+        <span>
+          El auto de esta cotización ya no existe, así que no se puede crear la
+          renta desde aquí. Créala manualmente desde "Nueva renta".
+        </span>
+      </div>
     );
   }
 

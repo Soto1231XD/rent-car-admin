@@ -421,6 +421,8 @@ export type SaveRentalPayload = {
   returnLocationId?: string;
   returnPlazaId?: string;
   returnAddress?: string;
+  transferLocation?: string;
+  transferFee?: number;
 };
 
 export function createRental(
@@ -715,6 +717,8 @@ export type SaveQuotePayload = {
   renterType?: RenterType;
   deliveryFee?: number;
   returnFee?: number;
+  transferLocation?: string;
+  transferFee?: number;
   notes?: string;
 };
 

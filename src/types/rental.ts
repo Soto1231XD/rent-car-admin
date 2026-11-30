@@ -45,6 +45,11 @@ export type Rental = {
   returnAddress?: string | null;
   returnFee?: number | null;
   returnLocation?: string | null;
+  // Traslado opcional (ej. aeropuerto, hotel) -- libre: cualquier nombre de
+  // lugar y cualquier precio. Null/vacío = no aplica, y no aparece en el
+  // contrato.
+  transferLocation?: string | null;
+  transferFee?: number | null;
   // Cuántos días de esta renta se cobraron a la tarifa de canje de
   // membresía (0 en rentas normales) -- congelado al crear/editar la
   // renta, ya va incluido en totalPrice.

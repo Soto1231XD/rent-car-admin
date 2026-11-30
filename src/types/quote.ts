@@ -15,6 +15,8 @@ export type Quote = {
   deposit: number;
   deliveryFee: number;
   returnFee: number;
+  transferLocation?: string | null;
+  transferFee?: number | null;
   notes?: string | null;
   car?: Car | null;
   // Renta creada desde esta cotización (botón "Crear renta"), si aplica.

@@ -50,8 +50,15 @@ export default function CreateRentalFromQuoteModal({
   onClose,
   onCreated,
 }: Props) {
+  // Solo clientes del mismo tipo que la cotización (cliente normal vs
+  // comisionista) -- mezclarlos dejaría la renta con un renterType que no
+  // coincide con el tipo real del cliente ligado.
+  const matchingClients = clients.filter(
+    (client) => (client.type ?? "CLIENTE") === quote.renterType
+  );
+
   const [clientMode, setClientMode] = useState<"existing" | "new">(
-    clients.length > 0 ? "existing" : "new"
+    matchingClients.length > 0 ? "existing" : "new"
   );
   const [clientId, setClientId] = useState("");
   const [fullName, setFullName] = useState("");
@@ -287,13 +294,19 @@ export default function CreateRentalFromQuoteModal({
 
           {clientMode === "existing" ? (
             <div className="space-y-2">
+              {matchingClients.length === 0 && (
+                <p className="text-xs text-amber-700">
+                  No hay clientes{isComisionista ? " comisionistas" : ""} registrados
+                  todavía. Usa la pestaña &quot;Cliente nuevo&quot;.
+                </p>
+              )}
               <select
                 value={clientId}
                 onChange={(event) => setClientId(event.target.value)}
                 className="input"
               >
                 <option value="">Selecciona un cliente</option>
-                {clients.map((client) => (
+                {matchingClients.map((client) => (
                   <option key={client.id} value={client.id}>
                     {client.fullName} · {client.phone}
                   </option>
