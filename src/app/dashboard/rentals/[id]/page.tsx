@@ -155,6 +155,20 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
                 value={formatDeliveryPoint(rental.returnLocation, rental.returnFee)}
               />
             )}
+            {!!rental.transferFee && (
+              <Info
+                label="Traslado"
+                value={`${rental.transferLocation || "Acordado con el cliente"} (${formatCurrency(
+                  rental.transferFee
+                )})`}
+              />
+            )}
+            {!!rental.extraFuelFee && (
+              <Info
+                label="Gasolina extra"
+                value={formatCurrency(rental.extraFuelFee)}
+              />
+            )}
           </div>
         </section>
 

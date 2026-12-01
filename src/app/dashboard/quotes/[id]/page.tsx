@@ -102,6 +102,15 @@ export default async function QuoteDetailPage({ params, searchParams }: Props) {
             <Info label="Depósito en garantía" value={formatMoney(quote.deposit)} />
             <Info label="Cuota de entrega" value={formatMoney(quote.deliveryFee)} />
             <Info label="Cuota de devolución" value={formatMoney(quote.returnFee)} />
+            {!!quote.transferFee && (
+              <>
+                <Info label="Traslado" value={formatMoney(quote.transferFee)} />
+                <Info
+                  label="Lugar de traslado"
+                  value={quote.transferLocation || "Acordado con el cliente"}
+                />
+              </>
+            )}
           </div>
 
           {quote.notes && (
