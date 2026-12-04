@@ -30,6 +30,14 @@ export type Client = {
   // pedirlo aparte con getMembershipResult(id) una vez elegida. En
   // getClient(id) (ficha de un solo cliente) sí vienen completas.
   memberships?: Membership[];
+  // Si lo trajo un comisionista (y el cliente sigue siendo tipo CLIENTE),
+  // se le cobra la tarifa de comisionista en sus rentas -- ver
+  // rentals.service.ts / rental-pricing.util.ts en el backend.
+  referredByComisionistaId?: string | null;
+  referredByComisionista?: { id: string; fullName: string } | null;
+  // Solo viene presente en la ficha de un cliente que SÍ es comisionista
+  // (getClient(id)): los clientes que tiene asignados.
+  referredClients?: { id: string; fullName: string; phone: string }[];
   createdAt?: string;
   updatedAt?: string;
 };

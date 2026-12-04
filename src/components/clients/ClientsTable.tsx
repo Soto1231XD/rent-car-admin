@@ -121,6 +121,11 @@ export default function ClientsTable({ clients }: Props) {
                       Cliente nuevo · Web
                     </span>
                   )}
+                {client.referredByComisionista && (
+                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                    Referido: {client.referredByComisionista.fullName}
+                  </span>
+                )}
               </td>
               <td className="px-6 py-4">
                 <ClientTypeBadge

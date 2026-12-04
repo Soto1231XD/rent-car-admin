@@ -198,7 +198,9 @@ export default function UnifiedRentalDocument({ rental, socialQrCodes }: Props) 
             <Info label="Desglose" value={getPriceBreakdown(rental)} />
             <Info
               label={isOpenIndefinida ? "Tarifa diaria" : "Monto de renta"}
-              value={formatMoney(rental.totalPrice)}
+              value={formatMoney(
+                rental.totalPrice - (rental.extraFuelFee || 0)
+              )}
             />
             {!!rental.membershipRedeemedDays && (
               <Info
@@ -549,9 +551,10 @@ function getPriceBreakdown(rental: Rental) {
   }
 
   const days = rental.daysCharged || 1;
-  const rate = rental.dailyRateApplied || rental.totalPrice / days;
+  const baseAmount = rental.totalPrice - (rental.extraFuelFee || 0);
+  const rate = rental.dailyRateApplied || baseAmount / days;
 
-  return `${days} ${days === 1 ? "día" : "días"} x ${formatMoney(rate)} = ${formatMoney(rental.totalPrice)}`;
+  return `${days} ${days === 1 ? "día" : "días"} x ${formatMoney(rate)} = ${formatMoney(baseAmount)}`;
 }
 
 function Signature({ label, name }: { label: string; name?: string }) {

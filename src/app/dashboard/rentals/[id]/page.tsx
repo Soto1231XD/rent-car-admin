@@ -120,6 +120,12 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
               label="Tipo de cliente"
               value={isCommissionerRental ? "Comisionista" : "Cliente normal"}
             />
+            {rental.client?.referredByComisionista && (
+              <Info
+                label="Cliente del comisionista"
+                value={rental.client.referredByComisionista.fullName}
+              />
+            )}
             <Info label="Vehículo" value={carName} />
             <Info
               label="Tipo de renta"
@@ -165,7 +171,7 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
             )}
             {!!rental.extraFuelFee && (
               <Info
-                label="Gasolina extra"
+                label="Gasolina extra (incluida en el total)"
                 value={formatCurrency(rental.extraFuelFee)}
               />
             )}

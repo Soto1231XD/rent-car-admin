@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReactNode } from "react";
 import { FileText } from "lucide-react";
 import { getClient } from "@/lib/api";
 import { getAssetUrl } from "@/lib/assets";
@@ -125,6 +126,19 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
               value={client.birthDate ? formatDate(client.birthDate) : "No registrada"}
             />
             {client.address && <Info label="Dirección" value={client.address} />}
+            {client.referredByComisionista && (
+              <Info
+                label="Referido por"
+                value={
+                  <Link
+                    href={`/dashboard/clients/${client.referredByComisionista.id}`}
+                    className="font-medium text-slate-900 hover:underline"
+                  >
+                    {client.referredByComisionista.fullName}
+                  </Link>
+                }
+              />
+            )}
           </div>
 
           {client.documents && client.documents.length > 0 && (
@@ -246,6 +260,44 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
         </section>
       </div>
 
+      {client.type === "COMISIONISTA" && (
+        <div className="mt-6">
+          <section className="rounded-2xl bg-white p-4 shadow sm:p-6">
+            <h2 className="mb-5 text-lg font-semibold text-slate-900">
+              Clientes referidos
+            </h2>
+
+            {client.referredClients && client.referredClients.length > 0 ? (
+              <ul className="divide-y divide-slate-100">
+                {client.referredClients.map((referred) => (
+                  <li
+                    key={referred.id}
+                    className="flex items-center justify-between py-3"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">
+                        {referred.fullName}
+                      </p>
+                      <p className="text-xs text-slate-500">{referred.phone}</p>
+                    </div>
+                    <Link
+                      href={`/dashboard/clients/${referred.id}`}
+                      className="text-sm font-medium text-slate-900 hover:underline"
+                    >
+                      Ver cliente
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-600">
+                Este comisionista no tiene clientes referidos asignados.
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl bg-white p-4 shadow sm:p-6">
           <h2 className="mb-5 text-lg font-semibold text-slate-900">
@@ -334,7 +386,7 @@ function Info({
   value,
 }: {
   label: string;
-  value: string | number;
+  value: ReactNode;
 }) {
   return (
     <div>

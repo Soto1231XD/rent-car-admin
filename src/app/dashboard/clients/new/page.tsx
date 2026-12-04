@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ClientForm from "@/components/clients/ClientForm";
-import { getLead } from "@/lib/api";
+import { getClients, getLead } from "@/lib/api";
 import { Lead } from "@/types/lead";
 import { formatCarLabel } from "@/lib/car-label";
 
@@ -12,7 +12,13 @@ type Props = {
 
 export default async function NewClientPage({ searchParams }: Props) {
   const { fromLead } = await searchParams;
-  const lead = fromLead ? await getLead(fromLead) : null;
+  const [lead, clients] = await Promise.all([
+    fromLead ? getLead(fromLead) : Promise.resolve(null),
+    getClients(),
+  ]);
+  const comisionistas = clients.filter(
+    (client) => client.type === "COMISIONISTA"
+  );
 
   return (
     <div>
@@ -38,6 +44,7 @@ export default async function NewClientPage({ searchParams }: Props) {
       <ClientForm
         mode="create"
         leadId={lead?.id}
+        comisionistas={comisionistas}
         initialData={
           lead
             ? {

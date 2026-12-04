@@ -17,8 +17,10 @@ export default async function MonthlyBreakdownPage() {
 
         <p className="mt-1 text-sm text-slate-600">
           Ingresos y egresos por auto, calculados a partir de las rentas
-          completadas, mantenimientos y gastos extras pagados. Nómina y otros
-          gastos generales se agregan aquí manualmente, mes por mes.
+          completadas, mantenimientos y gastos extras pagados. La fila de
+          Nómina suma lo que se agrega aquí manualmente más los gastos
+          extras cuyo concepto menciona &quot;nómina&quot;; los demás gastos
+          generales se agregan aquí manualmente, mes por mes.
         </p>
       </div>
 

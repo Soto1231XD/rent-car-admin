@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ClientForm from "@/components/clients/ClientForm";
-import { getClient } from "@/lib/api";
+import { getClient, getClients } from "@/lib/api";
 
 type Props = {
   params: Promise<{
@@ -10,7 +10,10 @@ type Props = {
 
 export default async function EditClientPage({ params }: Props) {
   const { id } = await params;
-  const client = await getClient(id);
+  const [client, clients] = await Promise.all([getClient(id), getClients()]);
+  const comisionistas = clients.filter(
+    (candidate) => candidate.type === "COMISIONISTA" && candidate.id !== id
+  );
 
   if (!client) {
     return (
@@ -48,7 +51,12 @@ export default async function EditClientPage({ params }: Props) {
         </p>
       </div>
 
-      <ClientForm mode="edit" initialData={client} clientId={id} />
+      <ClientForm
+        mode="edit"
+        initialData={client}
+        clientId={id}
+        comisionistas={comisionistas}
+      />
     </div>
   );
 }

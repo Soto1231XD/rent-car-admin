@@ -79,6 +79,10 @@ const clientSchema = z
     emergencyContactPhone: optionalPhone,
     notes: optionalText,
     birthDate: optionalText,
+    referredByComisionistaId: z
+      .string()
+      .optional()
+      .transform((value) => value || null),
   })
   .superRefine((data, ctx) => {
     // La identificación es obligatoria salvo para comisionistas.
@@ -99,6 +103,8 @@ type ClientFormProps = {
   initialData?: Partial<Client>;
   clientId?: string;
   leadId?: string;
+  // Clientes tipo COMISIONISTA, para el selector "Cliente del comisionista".
+  comisionistas?: Client[];
 };
 
 export default function ClientForm({
@@ -106,6 +112,7 @@ export default function ClientForm({
   initialData,
   clientId,
   leadId,
+  comisionistas = [],
 }: ClientFormProps) {
   const router = useRouter();
   const [submitError, setSubmitError] = useState("");
@@ -213,6 +220,7 @@ export default function ClientForm({
       emergencyContactPhone: initialData?.emergencyContactPhone ?? "",
       notes: initialData?.notes ?? "",
       birthDate: formatDateInput(initialData?.birthDate),
+      referredByComisionistaId: initialData?.referredByComisionistaId ?? "",
     },
   });
 
@@ -229,11 +237,19 @@ export default function ClientForm({
     setSubmitError("");
     setIsSaving(true);
 
+    const payload = {
+      ...data,
+      // Un comisionista no puede tener asignado a otro comisionista.
+      referredByComisionistaId: data.type === "COMISIONISTA"
+        ? null
+        : data.referredByComisionistaId,
+    };
+
     const result =
       mode === "create"
-        ? await createClientResult(data)
+        ? await createClientResult(payload)
         : clientId
-          ? await updateClientResult(clientId, data)
+          ? await updateClientResult(clientId, payload)
           : { data: null, error: "No se encontró el cliente a actualizar." };
 
     if (!result.data) {
@@ -325,6 +341,30 @@ export default function ClientForm({
               <option value="COMISIONISTA">Comisionista</option>
             </select>
           </Field>
+
+          {!isCommissioner && (
+            <Field
+              label="Cliente del comisionista"
+              error={errors.referredByComisionistaId?.message}
+            >
+              <select
+                {...register("referredByComisionistaId")}
+                className="input"
+              >
+                <option value="">Ninguno (cliente directo)</option>
+                {comisionistas.map((comisionista) => (
+                  <option key={comisionista.id} value={comisionista.id}>
+                    {comisionista.fullName}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-slate-500">
+                Si lo trajo un comisionista, elígelo aquí: sus rentas se
+                cobrarán a la tarifa de comisionista aunque este cliente
+                siga siendo normal.
+              </p>
+            </Field>
+          )}
 
           <Field label="Correo electrónico" error={errors.email?.message}>
             <input

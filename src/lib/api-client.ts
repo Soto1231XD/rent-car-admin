@@ -232,6 +232,7 @@ export type SaveClientPayload = {
   notes?: string;
   birthDate?: string;
   type?: string;
+  referredByComisionistaId?: string | null;
 };
 
 export function createClient(
