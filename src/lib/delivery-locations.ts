@@ -32,7 +32,7 @@ export const DELIVERY_LOCATIONS: { id: DeliveryLocationId; label: string; fee: n
   { id: "oficina", label: "Oficina", fee: 0 },
   { id: "aeropuerto_cancun", label: "Aeropuerto de Cancún", fee: 300 },
   { id: "hotel_cancun", label: "Hotel en Cancún", fee: 300 },
-  { id: "puerto_morelos", label: "Puerto Morelos", fee: 0 },
+  { id: "puerto_morelos", label: "Puerto Morelos", fee: 450 },
   { id: "playa_del_carmen", label: "Playa del Carmen", fee: 750 },
   { id: "tulum", label: "Tulum", fee: 1300 },
   { id: "aeropuerto_tulum", label: "Aeropuerto de Tulum", fee: 1600 },
