@@ -36,6 +36,9 @@ const schema = z
     transferLocation: z.string().optional(),
     transferFee: optionalCurrencyNumber,
     notes: z.string().optional(),
+    clientFullName: z.string().optional(),
+    clientPhone: z.string().optional(),
+    clientEmail: z.string().optional(),
   })
   .refine((data) => data.endDate >= data.startDate, {
     message: "La fecha de devolución no puede ser anterior a la entrega",
@@ -79,6 +82,9 @@ export default function QuoteForm({
       transferLocation: initialData?.transferLocation ?? "",
       transferFee: formatCurrencyInputValue(initialData?.transferFee),
       notes: initialData?.notes ?? "",
+      clientFullName: initialData?.clientFullName ?? "",
+      clientPhone: initialData?.clientPhone ?? "",
+      clientEmail: initialData?.clientEmail ?? "",
     },
   });
 
@@ -113,11 +119,19 @@ export default function QuoteForm({
     const priceMode = isHighSeason ? "highSeason" : "daily";
     const dailyRate = getDailyRate(selectedCar, priceMode, renterType);
     const deposit = toMoneyNumber(selectedCar.deposit);
+    const subtotal = days * dailyRate;
+    // Renta larga: más de 10 días, 10% de descuento -- mismo criterio que
+    // calculateRentalPriceBreakdown() en el backend, que es quien manda.
+    const isLongStayDiscount = days > 10;
+    const longStayDiscountAmount = isLongStayDiscount ? subtotal * 0.1 : 0;
 
     return {
       days,
       dailyRate,
-      total: days * dailyRate,
+      subtotal,
+      total: subtotal - longStayDiscountAmount,
+      isLongStayDiscount,
+      longStayDiscountAmount,
       deposit,
       isUsingFallbackRate:
         isHighSeason &&
@@ -178,6 +192,35 @@ export default function QuoteForm({
             Esta cotización es para un posible cliente. No crea ningún cliente
             ni renta en el sistema.
           </p>
+        </div>
+
+        <div className="mb-5 grid gap-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-3">
+          <Field label="Nombre del cliente" error={errors.clientFullName?.message}>
+            <input
+              type="text"
+              {...register("clientFullName")}
+              className="input"
+              placeholder="Opcional"
+            />
+          </Field>
+
+          <Field label="Teléfono" error={errors.clientPhone?.message}>
+            <input
+              type="text"
+              {...register("clientPhone")}
+              className="input"
+              placeholder="Opcional"
+            />
+          </Field>
+
+          <Field label="Correo" error={errors.clientEmail?.message}>
+            <input
+              type="email"
+              {...register("clientEmail")}
+              className="input"
+              placeholder="Opcional"
+            />
+          </Field>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
@@ -273,6 +316,14 @@ export default function QuoteForm({
             value={quote ? formatCurrency(quote.total) : "-"}
           />
         </div>
+
+        {quote?.isLongStayDiscount && (
+          <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200">
+            Descuento por renta larga (más de 10 días): -
+            {formatCurrency(quote.longStayDiscountAmount)} (10% sobre{" "}
+            {formatCurrency(quote.subtotal)}).
+          </p>
+        )}
 
         <div className="mt-4 grid gap-4 md:grid-cols-5">
           <SummaryItem

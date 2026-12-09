@@ -54,6 +54,9 @@ export type Rental = {
   // membresía (0 en rentas normales) -- congelado al crear/editar la
   // renta, ya va incluido en totalPrice.
   membershipRedeemedDays?: number;
+  // Igual que membershipRedeemedDays pero para el beneficio de días gratis
+  // (independiente, excluyente con membresía) -- 0 en rentas normales.
+  freeDaysRedeemed?: number;
   client?: Client;
   car?: Car;
   // Canjes de días de membresía ligados a esta renta (si se usaron días

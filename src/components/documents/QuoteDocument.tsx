@@ -40,6 +40,13 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
   const carName = car ? formatCarLabel(car) : "Vehículo no disponible";
   const carPhoto = car?.images?.[0] ? getAssetUrl(car.images[0]) : null;
   const days = quote.daysCharged;
+  // quote.totalPrice ya viene con el 10% de descuento aplicado (si hubo)
+  // desde el backend -- aquí solo se reconstruye el desglose para mostrarlo.
+  const subtotalBeforeDiscount = quote.dailyRateApplied * days;
+  const isLongStayDiscount = days > 10;
+  const longStayDiscountAmount = isLongStayDiscount
+    ? subtotalBeforeDiscount * 0.1
+    : 0;
 
   return (
     <article
@@ -105,9 +112,9 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
           <section>
             <SectionLabel text="Datos del cliente" />
             <div className="mt-3 space-y-3 text-sm">
-              <BlankLine label="Nombre" />
-              <BlankLine label="Teléfono" />
-              <BlankLine label="Correo" />
+              <BlankLine label="Nombre" value={quote.clientFullName} />
+              <BlankLine label="Teléfono" value={quote.clientPhone} />
+              <BlankLine label="Correo" value={quote.clientEmail} />
             </div>
           </section>
 
@@ -202,8 +209,17 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
                 icon={<Calculator size={22} />}
                 concept={`Total renta (${days} ${days === 1 ? "día" : "días"})`}
                 detail={`Tarifa diaria x ${days} ${days === 1 ? "día" : "días"}`}
-                amount={formatMoney(quote.totalPrice)}
+                amount={formatMoney(subtotalBeforeDiscount)}
               />
+              {isLongStayDiscount && (
+                <QuoteRow
+                  icon={<Calculator size={22} />}
+                  concept="Descuento renta larga"
+                  stackedConcept="(10%)"
+                  detail="Descuento aplicado por rentas de más de 10 días."
+                  amount={`-${formatMoney(longStayDiscountAmount)}`}
+                />
+              )}
               <QuoteRow
                 icon={<ShieldCheck size={22} />}
                 concept="Depósito en garantía"
@@ -347,11 +363,17 @@ function SectionLabel({ text }: { text: string }) {
   );
 }
 
-function BlankLine({ label }: { label: string }) {
+function BlankLine({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="flex items-baseline gap-2">
       <span className="shrink-0 font-semibold text-slate-500">{label}:</span>
-      <span className="flex-1 border-b border-dotted border-slate-400">&nbsp;</span>
+      {value ? (
+        <span className="flex-1 border-b border-dotted border-slate-400 text-slate-900">
+          {value}
+        </span>
+      ) : (
+        <span className="flex-1 border-b border-dotted border-slate-400">&nbsp;</span>
+      )}
     </div>
   );
 }

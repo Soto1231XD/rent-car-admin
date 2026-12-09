@@ -12,6 +12,7 @@ import { InsurancePolicy } from "@/types/insurance-policy";
 import { SavingsFundEntry } from "@/types/savings-fund";
 import { CashFundMovement, CashFundMovementType } from "@/types/cash-fund";
 import { Lead, LeadStatus } from "@/types/lead";
+import { ClientFreeDaysSummary } from "@/types/client-free-days";
 import { Maintenance, MaintenanceFieldHistory } from "@/types/maintenance";
 import { Quote } from "@/types/quote";
 import { Rental, RenterType } from "@/types/rental";
@@ -755,6 +756,9 @@ export type SaveQuotePayload = {
   transferLocation?: string;
   transferFee?: number;
   notes?: string;
+  clientFullName?: string;
+  clientPhone?: string;
+  clientEmail?: string;
 };
 
 export function createQuoteResult(payload: SaveQuotePayload) {
@@ -836,4 +840,22 @@ export function getDashboardBadgesResult(since?: {
   return requestResult<DashboardBadges>(
     `/dashboard/badges${query ? `?${query}` : ""}`
   );
+}
+
+// Beneficio de días gratis -- independiente de membresía (nunca coexisten
+// para un mismo cliente). Se usa desde la ficha del cliente (otorgar +
+// historial) y desde "Nueva renta" al elegir un cliente sin membresía.
+export function getClientFreeDaysResult(clientId: string) {
+  return requestResult<ClientFreeDaysSummary>(`/client-free-days/${clientId}`);
+}
+
+export function grantClientFreeDaysResult(payload: {
+  clientId: string;
+  days: number;
+  reason?: string;
+}) {
+  return requestResult<ClientFreeDaysSummary>("/client-free-days", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

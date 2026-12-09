@@ -13,6 +13,7 @@ import { Maintenance } from "@/types/maintenance";
 import { Quote } from "@/types/quote";
 import { MonthlyBreakdownEntry } from "@/types/monthly-breakdown";
 import { Rental } from "@/types/rental";
+import { ClientFreeDaysSummary } from "@/types/client-free-days";
 import { AUTH_COOKIE } from "@/lib/auth";
 
 const API_URL =
@@ -100,6 +101,13 @@ export async function getMemberships(): Promise<Membership[]> {
 
 export async function getMembership(id: string): Promise<Membership | null> {
   return request<Membership>(`/memberships/${id}`);
+}
+
+// Beneficio de días gratis -- independiente de membresía.
+export async function getClientFreeDays(
+  clientId: string
+): Promise<ClientFreeDaysSummary | null> {
+  return request<ClientFreeDaysSummary>(`/client-free-days/${clientId}`);
 }
 
 export async function getLeads(): Promise<Lead[]> {

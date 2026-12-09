@@ -61,9 +61,11 @@ export default function CreateRentalFromQuoteModal({
     matchingClients.length > 0 ? "existing" : "new"
   );
   const [clientId, setClientId] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  // Precargados con lo capturado en la cotización, si lo hubo -- el
+  // staff puede corregirlos antes de crear el cliente real.
+  const [fullName, setFullName] = useState(quote.clientFullName ?? "");
+  const [phone, setPhone] = useState(quote.clientPhone ?? "");
+  const [email, setEmail] = useState(quote.clientEmail ?? "");
   const [idNumber, setIdNumber] = useState("");
   const [address, setAddress] = useState("");
   const [advancePayment, setAdvancePayment] = useState("");

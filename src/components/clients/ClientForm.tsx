@@ -7,11 +7,13 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText, Plus, Trash2, UploadCloud } from "lucide-react";
 import { Client, ClientDocument } from "@/types/client";
+import { ClientFreeDaysSummary } from "@/types/client-free-days";
 import {
   addClientDocumentResult,
   convertLeadResult,
   createClientResult,
   deleteClientDocumentResult,
+  grantClientFreeDaysResult,
   updateClientResult,
 } from "@/lib/api-client";
 import { getAssetUrl } from "@/lib/assets";
@@ -105,6 +107,9 @@ type ClientFormProps = {
   leadId?: string;
   // Clientes tipo COMISIONISTA, para el selector "Cliente del comisionista".
   comisionistas?: Client[];
+  // Saldo/historial actual de días gratis -- solo viene en modo edición
+  // (en creación el cliente todavía no existe).
+  freeDaysSummary?: ClientFreeDaysSummary | null;
 };
 
 export default function ClientForm({
@@ -113,6 +118,7 @@ export default function ClientForm({
   clientId,
   leadId,
   comisionistas = [],
+  freeDaysSummary,
 }: ClientFormProps) {
   const router = useRouter();
   const [submitError, setSubmitError] = useState("");
@@ -138,6 +144,15 @@ export default function ClientForm({
   const [customDocumentLabel, setCustomDocumentLabel] = useState("");
   const [documentFile, setDocumentFile] = useState<File | null>(null);
   const [documentError, setDocumentError] = useState("");
+
+  // Beneficio de días gratis -- independiente de membresía. Solo se ofrece
+  // al CREAR el cliente (un otorgamiento inicial, opcional); para dar más
+  // días después, se hace desde la ficha del cliente, donde además se ve
+  // el historial completo -- aquí se perdería ese contexto si se repitiera
+  // el mismo campo en cada edición.
+  const [wantsToGrantFreeDays, setWantsToGrantFreeDays] = useState(false);
+  const [freeDaysToGrant, setFreeDaysToGrant] = useState("");
+  const [freeDaysReason, setFreeDaysReason] = useState("");
 
   useEffect(() => {
     return () => {
@@ -287,6 +302,22 @@ export default function ClientForm({
       }
     }
 
+    if (wantsToGrantFreeDays) {
+      const parsedDays = Number(freeDaysToGrant);
+      if (parsedDays > 0) {
+        const grantResult = await grantClientFreeDaysResult({
+          clientId: savedClientId,
+          days: parsedDays,
+          reason: freeDaysReason.trim() || undefined,
+        });
+        if (!grantResult.data) {
+          documentErrors.push(
+            grantResult.error ?? "No se pudieron otorgar los días gratis."
+          );
+        }
+      }
+    }
+
     setIsSaving(false);
 
     if (documentErrors.length > 0) {
@@ -364,6 +395,73 @@ export default function ClientForm({
                 siga siendo normal.
               </p>
             </Field>
+          )}
+
+          {!isCommissioner && (
+            <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              {mode === "edit" && (
+                <div className="mb-3 flex gap-6 text-sm text-slate-700">
+                  <span>
+                    Disponibles ahora:{" "}
+                    <strong>{freeDaysSummary?.available ?? 0}</strong>
+                  </span>
+                  <span>
+                    Otorgados en total:{" "}
+                    <strong>{freeDaysSummary?.granted ?? 0}</strong>
+                  </span>
+                </div>
+              )}
+
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                <input
+                  type="checkbox"
+                  checked={wantsToGrantFreeDays}
+                  onChange={(event) =>
+                    setWantsToGrantFreeDays(event.target.checked)
+                  }
+                />
+                {mode === "edit"
+                  ? "Otorgarle más días gratis ahora"
+                  : "¿Es beneficiario de días de renta gratis?"}
+              </label>
+              <p className="mt-1 text-xs text-slate-500">
+                Beneficio independiente de la membresía. Excluyente: no
+                aplica si el cliente tiene membresía activa.{" "}
+                {mode === "edit"
+                  ? "Esto se SUMA a lo que ya tiene; no reemplaza el saldo actual."
+                  : "Más adelante puedes otorgarle más días desde su ficha."}
+              </p>
+
+              {wantsToGrantFreeDays && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-[150px_1fr]">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-slate-600">
+                      Días a otorgar
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={freeDaysToGrant}
+                      onChange={(event) => setFreeDaysToGrant(event.target.value)}
+                      className="input"
+                      placeholder="0"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-slate-600">
+                      Motivo (opcional)
+                    </span>
+                    <input
+                      type="text"
+                      value={freeDaysReason}
+                      onChange={(event) => setFreeDaysReason(event.target.value)}
+                      className="input"
+                      placeholder="Ej. promoción diciembre"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
           )}
 
           <Field label="Correo electrónico" error={errors.email?.message}>

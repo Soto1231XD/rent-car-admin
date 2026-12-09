@@ -42,6 +42,18 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
   const clientName = rental.client?.fullName ?? "Cliente no disponible";
   const isCommissionerRental = rental.renterType === "COMISIONISTA";
   const carName = rental.car ? formatCarLabel(rental.car) : "Vehículo no disponible";
+  // Renta larga (+10 días): 10% de descuento, excluyente con membresía --
+  // reconstruido aquí para mostrarlo, no se guarda aparte (igual que el
+  // resto de la renta, el total ya lo trae incluido).
+  const isLongStayDiscount =
+    !rental.membershipRedeemedDays &&
+    !!rental.daysCharged &&
+    rental.daysCharged > 10;
+  const longStayDiscountAmount = isLongStayDiscount
+    ? rental.dailyRateApplied *
+      (rental.daysCharged! - (rental.freeDaysRedeemed ?? 0)) *
+      0.1
+    : 0;
 
   return (
     <div>
@@ -241,6 +253,32 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
               <Info
                 label="Días de membresía aplicados"
                 value={`${rental.membershipRedeemedDays} (tarifa de canje, incluida en el total)`}
+              />
+            </div>
+          )}
+
+          {!!rental.freeDaysRedeemed && (
+            <div className="mt-6 border-t border-slate-200 pt-4">
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                Días gratis
+              </h3>
+
+              <Info
+                label="Días gratis aplicados"
+                value={`${rental.freeDaysRedeemed} ($0 c/u, incluido en el total)`}
+              />
+            </div>
+          )}
+
+          {isLongStayDiscount && (
+            <div className="mt-6 border-t border-slate-200 pt-4">
+              <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                Renta larga
+              </h3>
+
+              <Info
+                label="Descuento renta larga (10%)"
+                value={`-${formatCurrency(longStayDiscountAmount)} (más de 10 días, incluido en el total)`}
               />
             </div>
           )}

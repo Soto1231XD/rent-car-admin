@@ -9,10 +9,12 @@ import { formatCarLabel } from "@/lib/car-label";
 import { Client } from "@/types/client";
 import { Rental } from "@/types/rental";
 import { Membership } from "@/types/membership";
+import { ClientFreeDaysSummary } from "@/types/client-free-days";
 import {
   createRentalResult,
   updateRentalResult,
   getMembershipResult,
+  getClientFreeDaysResult,
 } from "@/lib/api-client";
 import FormAlert from "@/components/ui/FormAlert";
 import { showErrorToast } from "@/lib/toast";
@@ -34,6 +36,7 @@ import {
 import { Field } from "@/components/rentals/RentalFormControls";
 import RentalCoreFields from "@/components/rentals/RentalCoreFields";
 import RentalMembershipSection from "@/components/rentals/RentalMembershipSection";
+import RentalFreeDaysSection from "@/components/rentals/RentalFreeDaysSection";
 import RentalDeliverySection from "@/components/rentals/RentalDeliverySection";
 import RentalPricingSummary from "@/components/rentals/RentalPricingSummary";
 
@@ -196,6 +199,45 @@ export default function RentalForm({
         membershipDetails.daysSummary.nextRegularRedemptionEligibleDate
       ) <= new Date());
 
+  // Beneficio de días gratis -- independiente de membresía, nunca coexisten
+  // para un mismo cliente, por eso solo se consulta/usa cuando el cliente
+  // NO tiene membresía activa. Bloque nuevo y aparte del de arriba; no se
+  // toca nada del estado de membresía.
+  const [freeDaysSummary, setFreeDaysSummary] =
+    useState<ClientFreeDaysSummary | null>(null);
+  const [wantsToRedeemFreeDays, setWantsToRedeemFreeDays] = useState(false);
+  const [redeemFreeDaysAmount, setRedeemFreeDaysAmount] = useState(1);
+
+  const [syncedFreeDaysClientId, setSyncedFreeDaysClientId] = useState<
+    string | undefined
+  >(undefined);
+  if (selectedClientId !== syncedFreeDaysClientId) {
+    setSyncedFreeDaysClientId(selectedClientId);
+    setFreeDaysSummary(null);
+    setWantsToRedeemFreeDays(false);
+    setRedeemFreeDaysAmount(1);
+  }
+
+  useEffect(() => {
+    if (!selectedClientId || activeMembership) {
+      return;
+    }
+
+    let cancelled = false;
+
+    getClientFreeDaysResult(selectedClientId).then((result) => {
+      if (cancelled || !result.data) return;
+      setFreeDaysSummary(result.data);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedClientId, activeMembership?.id]);
+
+  const freeDaysAvailable = freeDaysSummary?.available ?? 0;
+
   const availableCars = activeMembership
     ? cars.filter(
         (car) =>
@@ -323,21 +365,40 @@ export default function RentalForm({
         days,
         dailyRate: memberRate,
         total: redeemedDays * redeemedDayRate + nonRedeemedDays * memberRate,
+        isLongStayDiscount: false,
+        longStayDiscountAmount: 0,
         deposit,
         redeemedDays,
+        freeDaysApplied: 0,
         isUsingFallbackRate: false,
         isUsingCommissionFallback: false,
       };
     }
 
     const dailyRate = getDailyRate(selectedCar, priceMode, pricingRenterType);
+    // Beneficio de días gratis -- excluyente con membresía (ver más arriba
+    // "if (membershipRate)"), por eso solo aplica en esta rama. $0 exacto
+    // por día, sin tarifa reducida ni mínimo.
+    const freeDaysApplied =
+      !activeMembership && wantsToRedeemFreeDays
+        ? Math.min(redeemFreeDaysAmount, days, freeDaysAvailable)
+        : 0;
+    const chargeableDays = days - freeDaysApplied;
+    const subtotal = chargeableDays * dailyRate;
+    // Renta larga: más de 10 días, 10% de descuento -- mismo criterio que
+    // calculateRentalPriceBreakdown() en el backend, que es quien manda.
+    const isLongStayDiscount = days > 10;
+    const longStayDiscountAmount = isLongStayDiscount ? subtotal * 0.1 : 0;
 
     return {
       days,
       dailyRate,
-      total: days * dailyRate,
+      total: subtotal - longStayDiscountAmount,
+      isLongStayDiscount,
+      longStayDiscountAmount,
       deposit,
       redeemedDays: 0,
+      freeDaysApplied,
       isUsingFallbackRate:
         priceMode === "highSeason" &&
         pricingRenterType === "CLIENTE" &&
@@ -348,15 +409,19 @@ export default function RentalForm({
         !hasMoneyValue(selectedCar.commissionHighSeasonPrice),
     };
   }, [
+    activeMembership,
     endDate,
+    freeDaysAvailable,
     isIndefinida,
     membershipRate,
     priceMode,
     pricingRenterType,
     redeemDaysAmount,
+    redeemFreeDaysAmount,
     selectedCar,
     startDate,
     wantsToRedeemDays,
+    wantsToRedeemFreeDays,
   ]);
 
   const completionQuote = useMemo(() => {
@@ -391,14 +456,27 @@ export default function RentalForm({
         ? 0
         : Math.max(0, dailyRateValue - MEMBERSHIP_MONTHLY_FEE)
       : dailyRateValue;
+  // Beneficio de días gratis -- independiente del de membresía de arriba.
+  const effectiveFreeDaysApplied = quote?.freeDaysApplied ?? 0;
+  // Renta larga -- excluyente con membresía, igual que el backend.
+  const effectiveNonMemberSubtotal = quote
+    ? (quote.days - effectiveFreeDaysApplied) * dailyRateValue
+    : 0;
+  const effectiveLongStayDiscountAmount =
+    !membershipRate && quote && quote.days > 10
+      ? effectiveNonMemberSubtotal * 0.1
+      : 0;
   const effectiveTotal =
     (isCompletingIndefinida
       ? (completionQuote?.total ?? effectiveDailyRate)
       : isIndefinida
         ? effectiveDailyRate
         : quote
-          ? effectiveRedeemedDays * effectiveRedeemedDayRate +
-            (quote.days - effectiveRedeemedDays) * dailyRateValue
+          ? membershipRate
+            ? effectiveRedeemedDays * effectiveRedeemedDayRate +
+              (quote.days - effectiveRedeemedDays - effectiveFreeDaysApplied) *
+                dailyRateValue
+            : effectiveNonMemberSubtotal - effectiveLongStayDiscountAmount
           : 0) + extraFuelFeeValue;
 
   // Pre-fill the daily rate with the car/date-suggested value whenever the
@@ -457,6 +535,19 @@ export default function RentalForm({
           ? 0
           : Math.max(0, rateForSubmit - MEMBERSHIP_MONTHLY_FEE)
         : rateForSubmit;
+    // Beneficio de días gratis -- independiente del de membresía de arriba.
+    const freeDaysForSubmit =
+      wantsToRedeemFreeDays && !activeMembership
+        ? Math.min(redeemFreeDaysAmount, freeDaysAvailable, quote?.days ?? 0)
+        : 0;
+    // Renta larga -- excluyente con membresía, igual que el backend.
+    const nonMemberSubtotalForSubmit = quote
+      ? (quote.days - freeDaysForSubmit) * rateForSubmit
+      : 0;
+    const longStayDiscountForSubmit =
+      !membershipRate && quote && quote.days > 10
+        ? nonMemberSubtotalForSubmit * 0.1
+        : 0;
 
     const payload = {
       ...data,
@@ -475,15 +566,18 @@ export default function RentalForm({
           : isIndefinida
             ? rateForSubmit
             : quote
-              ? Math.min(redeemedDaysForSubmit, quote.days) *
-                  redeemedDayRateForSubmit +
-                (quote.days - Math.min(redeemedDaysForSubmit, quote.days)) *
-                  rateForSubmit
+              ? membershipRate
+                ? Math.min(redeemedDaysForSubmit, quote.days) *
+                    redeemedDayRateForSubmit +
+                  (quote.days - Math.min(redeemedDaysForSubmit, quote.days)) *
+                    rateForSubmit
+                : nonMemberSubtotalForSubmit - longStayDiscountForSubmit
               : 0) + (data.extraFuelFee ?? 0),
       dailyRateApplied: rateForSubmit,
       advancePayment: data.advancePayment ?? 0,
       returnMileage: isCompleting ? data.returnMileage : undefined,
       membershipDaysToRedeem: redeemedDaysForSubmit,
+      freeDaysToRedeem: freeDaysForSubmit,
       deliveryLocationId,
       deliveryPlazaId,
       deliveryAddress,
@@ -556,6 +650,19 @@ export default function RentalForm({
           onWantsToRedeemDaysChange={setWantsToRedeemDays}
           redeemDaysAmount={redeemDaysAmount}
           onRedeemDaysAmountChange={setRedeemDaysAmount}
+        />
+      )}
+
+      {!activeMembership && freeDaysAvailable > 0 && (
+        <RentalFreeDaysSection
+          available={freeDaysSummary?.available ?? 0}
+          granted={freeDaysSummary?.granted ?? 0}
+          used={freeDaysSummary?.used ?? 0}
+          wantsToRedeem={wantsToRedeemFreeDays}
+          onWantsToRedeemChange={setWantsToRedeemFreeDays}
+          redeemAmount={redeemFreeDaysAmount}
+          onRedeemAmountChange={setRedeemFreeDaysAmount}
+          maxRedeemable={Math.min(freeDaysAvailable, quote?.days ?? freeDaysAvailable)}
         />
       )}
 

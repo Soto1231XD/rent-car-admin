@@ -9,6 +9,9 @@ type Quote = {
   total: number;
   deposit: number;
   redeemedDays: number;
+  freeDaysApplied: number;
+  isLongStayDiscount: boolean;
+  longStayDiscountAmount: number;
   isUsingFallbackRate: boolean;
   isUsingCommissionFallback: boolean;
 } | null;
@@ -85,6 +88,18 @@ export default function RentalPricingSummary({
           <SummaryItem
             label="Días de membresía aplicados"
             value={`${quote.redeemedDays} (tarifa de canje)`}
+          />
+        )}
+        {quote && quote.freeDaysApplied > 0 && (
+          <SummaryItem
+            label="Días gratis aplicados"
+            value={`${quote.freeDaysApplied} ($0 c/u)`}
+          />
+        )}
+        {quote?.isLongStayDiscount && (
+          <SummaryItem
+            label="Descuento renta larga (10%)"
+            value={`-${formatCurrency(quote.longStayDiscountAmount)}`}
           />
         )}
         {(!isIndefinida || isCompletingIndefinida) && (

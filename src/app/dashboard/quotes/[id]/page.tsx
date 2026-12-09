@@ -88,6 +88,15 @@ export default async function QuoteDetailPage({ params, searchParams }: Props) {
           </h2>
 
           <div className="grid gap-4 md:grid-cols-2">
+            {quote.clientFullName && (
+              <Info label="Nombre del cliente" value={quote.clientFullName} />
+            )}
+            {quote.clientPhone && (
+              <Info label="Teléfono" value={quote.clientPhone} />
+            )}
+            {quote.clientEmail && (
+              <Info label="Correo" value={quote.clientEmail} />
+            )}
             <Info label="Vehículo" value={carName} />
             <Info
               label="Tipo de cliente"
@@ -98,6 +107,14 @@ export default async function QuoteDetailPage({ params, searchParams }: Props) {
             <Info label="Fecha de devolución" value={formatDate(quote.endDate)} />
             <Info label="Tarifa aplicada" value={formatPriceMode(quote.priceMode)} />
             <Info label="Precio por día" value={formatMoney(quote.dailyRateApplied)} />
+            {quote.daysCharged > 10 && (
+              <Info
+                label="Descuento renta larga"
+                value={`10% (-${formatMoney(
+                  quote.dailyRateApplied * quote.daysCharged * 0.1
+                )})`}
+              />
+            )}
             <Info label="Total" value={formatMoney(quote.totalPrice)} />
             <Info label="Depósito en garantía" value={formatMoney(quote.deposit)} />
             <Info label="Cuota de entrega" value={formatMoney(quote.deliveryFee)} />

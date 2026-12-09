@@ -18,6 +18,11 @@ export type Quote = {
   transferLocation?: string | null;
   transferFee?: number | null;
   notes?: string | null;
+  // Datos de contacto del posible cliente, opcionales -- solo para
+  // imprimirlos en el documento de la cotización.
+  clientFullName?: string | null;
+  clientPhone?: string | null;
+  clientEmail?: string | null;
   car?: Car | null;
   // Renta creada desde esta cotización (botón "Crear renta"), si aplica.
   rental?: { id: string } | null;

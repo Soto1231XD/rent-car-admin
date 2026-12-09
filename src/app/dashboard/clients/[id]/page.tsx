@@ -9,6 +9,8 @@ import { Rental, RentalStatus } from "@/types/rental";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency } from "@/lib/format-currency";
 import { formatMembershipNumber } from "@/lib/membership-number";
+import { getClientFreeDays } from "@/lib/api";
+import GrantFreeDaysForm from "@/components/clients/GrantFreeDaysForm";
 
 const NEW_CLIENT_BADGE_HOURS = 12;
 
@@ -31,7 +33,10 @@ type Props = {
 export default async function ClientDetailPage({ params, searchParams }: Props) {
   const { id } = await params;
   await searchParams;
-  const client = await getClient(id);
+  const [client, freeDays] = await Promise.all([
+    getClient(id),
+    getClientFreeDays(id),
+  ]);
 
   if (!client) {
     return (
@@ -259,6 +264,79 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
           )}
         </section>
       </div>
+
+      {latestMembership?.status !== "ACTIVA" && (
+        <div className="mt-6">
+          <section className="rounded-2xl bg-white p-4 shadow sm:p-6">
+            <h2 className="mb-1 text-lg font-semibold text-slate-900">
+              Días gratis
+            </h2>
+            <p className="mb-5 text-sm text-slate-500">
+              Beneficio independiente de la membresía: días de renta que no
+              se cobran. No aplica si el cliente tiene membresía activa.
+            </p>
+
+            <div className="mb-5 grid gap-4 sm:grid-cols-3">
+              <Info
+                label="Disponibles"
+                value={freeDays?.available ?? 0}
+              />
+              <Info label="Otorgados en total" value={freeDays?.granted ?? 0} />
+              <Info label="Usados en total" value={freeDays?.used ?? 0} />
+            </div>
+
+            <GrantFreeDaysForm clientId={client.id} />
+
+            {freeDays && freeDays.grants.length > 0 && (
+              <div className="mt-5 border-t border-slate-100 pt-5">
+                <p className="mb-2 text-sm font-medium text-slate-500">
+                  Historial de otorgamientos
+                </p>
+                <ul className="space-y-1">
+                  {freeDays.grants.map((grant) => (
+                    <li key={grant.id} className="text-sm text-slate-700">
+                      {formatDate(grant.date)} — {grant.days} día(s)
+                      {grant.reason ? ` · ${grant.reason}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {freeDays && freeDays.redemptions.length > 0 && (
+              <div className="mt-5 border-t border-slate-100 pt-5">
+                <p className="mb-2 text-sm font-medium text-slate-500">
+                  Historial de uso
+                </p>
+                <ul className="space-y-1">
+                  {freeDays.redemptions.map((redemption) => (
+                    <li
+                      key={redemption.id}
+                      className="flex items-center justify-between text-sm text-slate-700"
+                    >
+                      <span>
+                        {formatDate(redemption.date)} — {redemption.days} día(s)
+                      </span>
+                      {redemption.rentalId ? (
+                        <Link
+                          href={`/dashboard/rentals/${redemption.rentalId}`}
+                          className="font-medium text-slate-900 hover:underline"
+                        >
+                          Ver renta
+                        </Link>
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          Sin renta ligada
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       {client.type === "COMISIONISTA" && (
         <div className="mt-6">
