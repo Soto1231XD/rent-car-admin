@@ -11,6 +11,7 @@ type Quote = {
   redeemedDays: number;
   freeDaysApplied: number;
   isLongStayDiscount: boolean;
+  longStayDiscountRate: number;
   longStayDiscountAmount: number;
   isUsingFallbackRate: boolean;
   isUsingCommissionFallback: boolean;
@@ -98,7 +99,9 @@ export default function RentalPricingSummary({
         )}
         {quote?.isLongStayDiscount && (
           <SummaryItem
-            label="Descuento renta larga (10%)"
+            label={`Descuento renta larga (${Math.round(
+              quote.longStayDiscountRate * 100
+            )}%)`}
             value={`-${formatCurrency(quote.longStayDiscountAmount)}`}
           />
         )}

@@ -16,6 +16,7 @@ import { Quote } from "@/types/quote";
 import { getAssetUrl } from "@/lib/assets";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency as formatMoney } from "@/lib/format-currency";
+import { getLongStayDiscountRate } from "@/lib/long-stay-discount";
 
 const WHATSAPP_DISPLAY = "998 399 8112";
 
@@ -40,12 +41,14 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
   const carName = car ? formatCarLabel(car) : "Vehículo no disponible";
   const carPhoto = car?.images?.[0] ? getAssetUrl(car.images[0]) : null;
   const days = quote.daysCharged;
-  // quote.totalPrice ya viene con el 10% de descuento aplicado (si hubo)
-  // desde el backend -- aquí solo se reconstruye el desglose para mostrarlo.
+  // quote.totalPrice ya viene con el descuento de renta larga aplicado (si
+  // hubo) desde el backend -- aquí solo se reconstruye el desglose para
+  // mostrarlo.
   const subtotalBeforeDiscount = quote.dailyRateApplied * days;
-  const isLongStayDiscount = days > 10;
+  const longStayDiscountRate = getLongStayDiscountRate(days);
+  const isLongStayDiscount = longStayDiscountRate > 0;
   const longStayDiscountAmount = isLongStayDiscount
-    ? subtotalBeforeDiscount * 0.1
+    ? subtotalBeforeDiscount * longStayDiscountRate
     : 0;
 
   return (
@@ -215,8 +218,8 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
                 <QuoteRow
                   icon={<Calculator size={22} />}
                   concept="Descuento renta larga"
-                  stackedConcept="(10%)"
-                  detail="Descuento aplicado por rentas de más de 10 días."
+                  stackedConcept={`(${Math.round(longStayDiscountRate * 100)}%)`}
+                  detail="Descuento aplicado por renta larga, según los días totales."
                   amount={`-${formatMoney(longStayDiscountAmount)}`}
                 />
               )}

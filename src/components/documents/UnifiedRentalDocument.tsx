@@ -4,6 +4,7 @@ import CarDamageDiagram from "./CarDamageDiagram";
 import { Rental } from "@/types/rental";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency as formatMoney } from "@/lib/format-currency";
+import { getLongStayDiscountRate } from "@/lib/long-stay-discount";
 
 // Identidad legal de "EL ARRENDADOR" para el contrato -- antes el documento
 // nunca la mostraba, solo hablaba de "EL ARRENDADOR" en abstracto sin RFC ni
@@ -217,8 +218,8 @@ export default function UnifiedRentalDocument({ rental, socialQrCodes }: Props) 
             )}
             {longStayDiscount !== null && (
               <Info
-                label="Descuento renta larga (10%)"
-                value={`-${formatMoney(longStayDiscount)} (incluido en el monto de renta)`}
+                label={`Descuento renta larga (${Math.round(longStayDiscount.rate * 100)}%)`}
+                value={`-${formatMoney(longStayDiscount.amount)} (incluido en el monto de renta)`}
               />
             )}
             <Info label="Depósito en garantía" value={deposit} />
@@ -566,9 +567,9 @@ function getPriceBreakdown(rental: Rental) {
   const days = rental.daysCharged || 1;
   // Días realmente cobrados: se excluyen los días gratis (membresía ya
   // tiene su propio desglose aparte, no se toca aquí -- ver nota en
-  // calculateRentalPriceBreakdown()). El 10% de renta larga se descuenta
-  // en una línea aparte (ver "Descuento renta larga" más abajo), para que
-  // esta cuenta de días x tarifa siga cuadrando exacto.
+  // calculateRentalPriceBreakdown()). El descuento de renta larga se
+  // descuenta en una línea aparte (ver "Descuento renta larga" más abajo),
+  // para que esta cuenta de días x tarifa siga cuadrando exacto.
   const chargeableDays = Math.max(1, days - (rental.freeDaysRedeemed || 0));
   const subtotalBeforeDiscount =
     rental.dailyRateApplied * chargeableDays;
@@ -579,16 +580,16 @@ function getPriceBreakdown(rental: Rental) {
 
 function getLongStayDiscount(rental: Rental) {
   const days = rental.daysCharged || 0;
-  const isLongStayDiscount = !rental.membershipRedeemedDays && days > 10;
+  const rate = rental.membershipRedeemedDays ? 0 : getLongStayDiscountRate(days);
 
-  if (!isLongStayDiscount) {
+  if (rate <= 0) {
     return null;
   }
 
   const chargeableDays = Math.max(1, days - (rental.freeDaysRedeemed || 0));
   const subtotalBeforeDiscount = rental.dailyRateApplied * chargeableDays;
 
-  return subtotalBeforeDiscount * 0.1;
+  return { amount: subtotalBeforeDiscount * rate, rate };
 }
 
 function Signature({ label, name }: { label: string; name?: string }) {

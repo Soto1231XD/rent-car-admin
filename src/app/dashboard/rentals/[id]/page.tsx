@@ -5,6 +5,7 @@ import DeleteResourceButton from "@/components/ui/DeleteResourceButton";
 import ConfirmReservationButton from "@/components/rentals/ConfirmReservationButton";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency } from "@/lib/format-currency";
+import { getLongStayDiscountRate } from "@/lib/long-stay-discount";
 
 const NEW_CLIENT_BADGE_HOURS = 12;
 
@@ -42,17 +43,18 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
   const clientName = rental.client?.fullName ?? "Cliente no disponible";
   const isCommissionerRental = rental.renterType === "COMISIONISTA";
   const carName = rental.car ? formatCarLabel(rental.car) : "Vehículo no disponible";
-  // Renta larga (+10 días): 10% de descuento, excluyente con membresía --
-  // reconstruido aquí para mostrarlo, no se guarda aparte (igual que el
-  // resto de la renta, el total ya lo trae incluido).
-  const isLongStayDiscount =
-    !rental.membershipRedeemedDays &&
-    !!rental.daysCharged &&
-    rental.daysCharged > 10;
+  // Renta larga: 10%/20%/30% de descuento según los días, excluyente con
+  // membresía -- reconstruido aquí para mostrarlo, no se guarda aparte
+  // (igual que el resto de la renta, el total ya lo trae incluido).
+  const longStayDiscountRate =
+    !rental.membershipRedeemedDays && rental.daysCharged
+      ? getLongStayDiscountRate(rental.daysCharged)
+      : 0;
+  const isLongStayDiscount = longStayDiscountRate > 0;
   const longStayDiscountAmount = isLongStayDiscount
     ? rental.dailyRateApplied *
       (rental.daysCharged! - (rental.freeDaysRedeemed ?? 0)) *
-      0.1
+      longStayDiscountRate
     : 0;
 
   return (
@@ -277,8 +279,8 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
               </h3>
 
               <Info
-                label="Descuento renta larga (10%)"
-                value={`-${formatCurrency(longStayDiscountAmount)} (más de 10 días, incluido en el total)`}
+                label={`Descuento renta larga (${Math.round(longStayDiscountRate * 100)}%)`}
+                value={`-${formatCurrency(longStayDiscountAmount)} (incluido en el total)`}
               />
             </div>
           )}

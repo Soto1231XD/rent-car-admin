@@ -9,6 +9,7 @@ import { Car } from "@/types/car";
 import { Quote } from "@/types/quote";
 import { createQuoteResult, updateQuoteResult } from "@/lib/api-client";
 import { formatCarLabel } from "@/lib/car-label";
+import { getLongStayDiscountRate } from "@/lib/long-stay-discount";
 import FormAlert from "@/components/ui/FormAlert";
 import { showErrorToast } from "@/lib/toast";
 import {
@@ -120,10 +121,13 @@ export default function QuoteForm({
     const dailyRate = getDailyRate(selectedCar, priceMode, renterType);
     const deposit = toMoneyNumber(selectedCar.deposit);
     const subtotal = days * dailyRate;
-    // Renta larga: más de 10 días, 10% de descuento -- mismo criterio que
-    // calculateRentalPriceBreakdown() en el backend, que es quien manda.
-    const isLongStayDiscount = days > 10;
-    const longStayDiscountAmount = isLongStayDiscount ? subtotal * 0.1 : 0;
+    // Renta larga: 10%/20%/30% de descuento según los días -- mismo
+    // criterio que calculateRentalPriceBreakdown() en el backend.
+    const longStayDiscountRate = getLongStayDiscountRate(days);
+    const isLongStayDiscount = longStayDiscountRate > 0;
+    const longStayDiscountAmount = isLongStayDiscount
+      ? subtotal * longStayDiscountRate
+      : 0;
 
     return {
       days,
@@ -131,6 +135,7 @@ export default function QuoteForm({
       subtotal,
       total: subtotal - longStayDiscountAmount,
       isLongStayDiscount,
+      longStayDiscountRate,
       longStayDiscountAmount,
       deposit,
       isUsingFallbackRate:
@@ -319,8 +324,9 @@ export default function QuoteForm({
 
         {quote?.isLongStayDiscount && (
           <p className="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200">
-            Descuento por renta larga (más de 10 días): -
-            {formatCurrency(quote.longStayDiscountAmount)} (10% sobre{" "}
+            Descuento por renta larga ({quote.days} días): -
+            {formatCurrency(quote.longStayDiscountAmount)} (
+            {Math.round(quote.longStayDiscountRate * 100)}% sobre{" "}
             {formatCurrency(quote.subtotal)}).
           </p>
         )}

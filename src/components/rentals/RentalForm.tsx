@@ -20,6 +20,7 @@ import FormAlert from "@/components/ui/FormAlert";
 import { showErrorToast } from "@/lib/toast";
 import { getDeliveryFee } from "@/lib/delivery-locations";
 import { formatCurrencyInputValue, toMoneyNumber } from "@/lib/format-currency";
+import { getLongStayDiscountRate } from "@/lib/long-stay-discount";
 import {
   rentalFormSchema,
   RentalFormData,
@@ -366,6 +367,7 @@ export default function RentalForm({
         dailyRate: memberRate,
         total: redeemedDays * redeemedDayRate + nonRedeemedDays * memberRate,
         isLongStayDiscount: false,
+        longStayDiscountRate: 0,
         longStayDiscountAmount: 0,
         deposit,
         redeemedDays,
@@ -385,16 +387,20 @@ export default function RentalForm({
         : 0;
     const chargeableDays = days - freeDaysApplied;
     const subtotal = chargeableDays * dailyRate;
-    // Renta larga: más de 10 días, 10% de descuento -- mismo criterio que
-    // calculateRentalPriceBreakdown() en el backend, que es quien manda.
-    const isLongStayDiscount = days > 10;
-    const longStayDiscountAmount = isLongStayDiscount ? subtotal * 0.1 : 0;
+    // Renta larga: 10%/20%/30% de descuento según los días -- mismo
+    // criterio que calculateRentalPriceBreakdown() en el backend.
+    const longStayDiscountRate = getLongStayDiscountRate(days);
+    const isLongStayDiscount = longStayDiscountRate > 0;
+    const longStayDiscountAmount = isLongStayDiscount
+      ? subtotal * longStayDiscountRate
+      : 0;
 
     return {
       days,
       dailyRate,
       total: subtotal - longStayDiscountAmount,
       isLongStayDiscount,
+      longStayDiscountRate,
       longStayDiscountAmount,
       deposit,
       redeemedDays: 0,
@@ -463,8 +469,8 @@ export default function RentalForm({
     ? (quote.days - effectiveFreeDaysApplied) * dailyRateValue
     : 0;
   const effectiveLongStayDiscountAmount =
-    !membershipRate && quote && quote.days > 10
-      ? effectiveNonMemberSubtotal * 0.1
+    !membershipRate && quote
+      ? effectiveNonMemberSubtotal * getLongStayDiscountRate(quote.days)
       : 0;
   const effectiveTotal =
     (isCompletingIndefinida
@@ -545,8 +551,8 @@ export default function RentalForm({
       ? (quote.days - freeDaysForSubmit) * rateForSubmit
       : 0;
     const longStayDiscountForSubmit =
-      !membershipRate && quote && quote.days > 10
-        ? nonMemberSubtotalForSubmit * 0.1
+      !membershipRate && quote
+        ? nonMemberSubtotalForSubmit * getLongStayDiscountRate(quote.days)
         : 0;
 
     const payload = {

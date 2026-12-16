@@ -4,6 +4,7 @@ import DeleteResourceButton from "@/components/ui/DeleteResourceButton";
 import CreateRentalFromQuoteButton from "@/components/quotes/CreateRentalFromQuoteButton";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency as formatMoney } from "@/lib/format-currency";
+import { getLongStayDiscountRate } from "@/lib/long-stay-discount";
 
 type Props = {
   params: Promise<{
@@ -107,11 +108,15 @@ export default async function QuoteDetailPage({ params, searchParams }: Props) {
             <Info label="Fecha de devolución" value={formatDate(quote.endDate)} />
             <Info label="Tarifa aplicada" value={formatPriceMode(quote.priceMode)} />
             <Info label="Precio por día" value={formatMoney(quote.dailyRateApplied)} />
-            {quote.daysCharged > 10 && (
+            {getLongStayDiscountRate(quote.daysCharged) > 0 && (
               <Info
                 label="Descuento renta larga"
-                value={`10% (-${formatMoney(
-                  quote.dailyRateApplied * quote.daysCharged * 0.1
+                value={`${Math.round(
+                  getLongStayDiscountRate(quote.daysCharged) * 100
+                )}% (-${formatMoney(
+                  quote.dailyRateApplied *
+                    quote.daysCharged *
+                    getLongStayDiscountRate(quote.daysCharged)
                 )})`}
               />
             )}
