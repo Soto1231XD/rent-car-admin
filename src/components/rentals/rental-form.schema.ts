@@ -21,6 +21,10 @@ export const rentalFormSchema = z
     transferLocation: z.string().optional(),
     transferFee: optionalCurrencyNumber,
     renterType: z.enum(["CLIENTE", "COMISIONISTA"]),
+    isForPlatformUse: z
+      .enum(["si", "no"])
+      .optional()
+      .transform((value) => value === "si"),
     status: z.enum(["RESERVACION", "ACTIVO", "COMPLETADO", "CANCELADO"]),
     notes: z.string().optional(),
     returnMileage: optionalCurrencyNumber,

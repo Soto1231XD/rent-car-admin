@@ -23,6 +23,9 @@ export type Quote = {
   clientFullName?: string | null;
   clientPhone?: string | null;
   clientEmail?: string | null;
+  // Si el carro se va a usar para trabajar en plataformas (Uber/Didi,
+  // etc.) -- cuando es true, el descuento por renta larga nunca aplica.
+  isForPlatformUse?: boolean;
   car?: Car | null;
   // Renta creada desde esta cotización (botón "Crear renta"), si aplica.
   rental?: { id: string } | null;

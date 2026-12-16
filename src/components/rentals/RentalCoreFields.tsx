@@ -140,6 +140,20 @@ export default function RentalCoreFields({
           )}
         </Field>
 
+        <Field
+          label="¿Se usará para plataforma?"
+          error={errors.isForPlatformUse?.message}
+        >
+          <select {...register("isForPlatformUse")} className="input">
+            <option value="no">No</option>
+            <option value="si">Sí</option>
+          </select>
+          <p className="mt-1 text-xs text-slate-500">
+            Si es para trabajar en Uber/Didi, etc. no se aplica el descuento
+            por renta larga.
+          </p>
+        </Field>
+
         <Field label="Tipo de renta" error={errors.rentalType?.message}>
           <select {...register("rentalType")} className="input">
             <option value="NORMAL">Renta normal</option>

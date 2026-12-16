@@ -30,10 +30,23 @@ export default async function RentalsPage({ searchParams }: Props) {
       isWithinRange(rental.endDate ?? rental.startDate, start, end) &&
       isCountedInGeneralReports(rental.carId, rental.endDate ?? rental.startDate, cutoffByCarId)
   );
-  const monthlyIncome = monthlyCompletedRentals.reduce(
-    (sum, rental) => sum + rental.totalPrice,
-    0
+  // Renta cancelada: no se cuenta el total, pero el anticipo ya cobrado sí
+  // cuenta como ingreso -- sin importar el estado o asignación del auto.
+  // Se usa updatedAt (fecha del cambio de estado) como fecha de referencia,
+  // igual que en el backend (ver dashboard.service.ts).
+  const monthlyCancelledRentals = rentals.filter(
+    (rental) =>
+      rental.status === "CANCELADO" &&
+      !!rental.updatedAt &&
+      isWithinRange(rental.updatedAt, start, end) &&
+      isCountedInGeneralReports(rental.carId, rental.updatedAt, cutoffByCarId)
   );
+  const monthlyIncome =
+    monthlyCompletedRentals.reduce((sum, rental) => sum + rental.totalPrice, 0) +
+    monthlyCancelledRentals.reduce(
+      (sum, rental) => sum + (rental.advancePayment ?? 0),
+      0
+    );
   const activeCount = rentals.filter((rental) => rental.status === "ACTIVO").length;
   const reservedCount = rentals.filter((rental) => rental.status === "RESERVACION").length;
 

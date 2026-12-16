@@ -57,6 +57,9 @@ export type Rental = {
   // Igual que membershipRedeemedDays pero para el beneficio de días gratis
   // (independiente, excluyente con membresía) -- 0 en rentas normales.
   freeDaysRedeemed?: number;
+  // Si el carro se va a usar para trabajar en plataformas (Uber/Didi,
+  // etc.) -- cuando es true, el descuento por renta larga nunca aplica.
+  isForPlatformUse?: boolean;
   client?: Client;
   car?: Car;
   // Canjes de días de membresía ligados a esta renta (si se usaron días

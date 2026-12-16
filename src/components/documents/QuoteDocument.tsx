@@ -45,7 +45,9 @@ export default function QuoteDocument({ quote, qrDataUrl }: Props) {
   // hubo) desde el backend -- aquí solo se reconstruye el desglose para
   // mostrarlo.
   const subtotalBeforeDiscount = quote.dailyRateApplied * days;
-  const longStayDiscountRate = getLongStayDiscountRate(days);
+  const longStayDiscountRate = quote.isForPlatformUse
+    ? 0
+    : getLongStayDiscountRate(days);
   const isLongStayDiscount = longStayDiscountRate > 0;
   const longStayDiscountAmount = isLongStayDiscount
     ? subtotalBeforeDiscount * longStayDiscountRate

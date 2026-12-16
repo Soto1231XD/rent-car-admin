@@ -108,18 +108,19 @@ export default async function QuoteDetailPage({ params, searchParams }: Props) {
             <Info label="Fecha de devolución" value={formatDate(quote.endDate)} />
             <Info label="Tarifa aplicada" value={formatPriceMode(quote.priceMode)} />
             <Info label="Precio por día" value={formatMoney(quote.dailyRateApplied)} />
-            {getLongStayDiscountRate(quote.daysCharged) > 0 && (
-              <Info
-                label="Descuento renta larga"
-                value={`${Math.round(
-                  getLongStayDiscountRate(quote.daysCharged) * 100
-                )}% (-${formatMoney(
-                  quote.dailyRateApplied *
-                    quote.daysCharged *
-                    getLongStayDiscountRate(quote.daysCharged)
-                )})`}
-              />
-            )}
+            {!quote.isForPlatformUse &&
+              getLongStayDiscountRate(quote.daysCharged) > 0 && (
+                <Info
+                  label="Descuento renta larga"
+                  value={`${Math.round(
+                    getLongStayDiscountRate(quote.daysCharged) * 100
+                  )}% (-${formatMoney(
+                    quote.dailyRateApplied *
+                      quote.daysCharged *
+                      getLongStayDiscountRate(quote.daysCharged)
+                  )})`}
+                />
+              )}
             <Info label="Total" value={formatMoney(quote.totalPrice)} />
             <Info label="Depósito en garantía" value={formatMoney(quote.deposit)} />
             <Info label="Cuota de entrega" value={formatMoney(quote.deliveryFee)} />

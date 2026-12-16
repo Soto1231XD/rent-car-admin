@@ -32,6 +32,10 @@ const schema = z
     startDate: z.string().min(1, "La fecha de entrega es obligatoria"),
     endDate: z.string().min(1, "La fecha de devolución es obligatoria"),
     renterType: z.enum(["CLIENTE", "COMISIONISTA"]),
+    isForPlatformUse: z
+      .enum(["si", "no"])
+      .optional()
+      .transform((value) => value === "si"),
     deliveryFee: optionalCurrencyNumber,
     returnFee: optionalCurrencyNumber,
     transferLocation: z.string().optional(),
@@ -78,6 +82,7 @@ export default function QuoteForm({
       startDate: initialData?.startDate.slice(0, 10) ?? "",
       endDate: initialData?.endDate.slice(0, 10) ?? "",
       renterType: initialData?.renterType ?? "CLIENTE",
+      isForPlatformUse: initialData?.isForPlatformUse ? "si" : "no",
       deliveryFee: formatCurrencyInputValue(initialData?.deliveryFee),
       returnFee: formatCurrencyInputValue(initialData?.returnFee),
       transferLocation: initialData?.transferLocation ?? "",
@@ -91,6 +96,11 @@ export default function QuoteForm({
 
   const selectedCarId = useWatch({ control, name: "carId" });
   const renterType = useWatch({ control, name: "renterType" });
+  const isForPlatformUseInput = useWatch({
+    control,
+    name: "isForPlatformUse",
+  });
+  const isForPlatformUse = isForPlatformUseInput === "si";
   const startDate = useWatch({ control, name: "startDate" });
   const endDate = useWatch({ control, name: "endDate" });
   const deliveryFeeInput = useWatch({ control, name: "deliveryFee" });
@@ -122,8 +132,11 @@ export default function QuoteForm({
     const deposit = toMoneyNumber(selectedCar.deposit);
     const subtotal = days * dailyRate;
     // Renta larga: 10%/20%/30% de descuento según los días -- mismo
-    // criterio que calculateRentalPriceBreakdown() en el backend.
-    const longStayDiscountRate = getLongStayDiscountRate(days);
+    // criterio que calculateRentalPriceBreakdown() en el backend. No
+    // aplica si el carro se va a usar para plataforma (Uber/Didi, etc.).
+    const longStayDiscountRate = isForPlatformUse
+      ? 0
+      : getLongStayDiscountRate(days);
     const isLongStayDiscount = longStayDiscountRate > 0;
     const longStayDiscountAmount = isLongStayDiscount
       ? subtotal * longStayDiscountRate
@@ -147,7 +160,7 @@ export default function QuoteForm({
         !hasMoneyValue(selectedCar.commissionDailyPrice) &&
         !hasMoneyValue(selectedCar.commissionHighSeasonPrice),
     };
-  }, [endDate, renterType, selectedCar, startDate]);
+  }, [endDate, isForPlatformUse, renterType, selectedCar, startDate]);
 
   const onInvalid = () => {
     const message =
@@ -247,6 +260,20 @@ export default function QuoteForm({
             </select>
             <p className="mt-1 text-xs text-slate-500">
               Comisionista usa la tarifa especial configurada en el carro.
+            </p>
+          </Field>
+
+          <Field
+            label="¿Se usará para plataforma?"
+            error={errors.isForPlatformUse?.message}
+          >
+            <select {...register("isForPlatformUse")} className="input">
+              <option value="no">No</option>
+              <option value="si">Sí</option>
+            </select>
+            <p className="mt-1 text-xs text-slate-500">
+              Si es para trabajar en Uber/Didi, etc. no se aplica el
+              descuento por renta larga.
             </p>
           </Field>
 

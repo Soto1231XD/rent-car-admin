@@ -47,7 +47,9 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
   // membresía -- reconstruido aquí para mostrarlo, no se guarda aparte
   // (igual que el resto de la renta, el total ya lo trae incluido).
   const longStayDiscountRate =
-    !rental.membershipRedeemedDays && rental.daysCharged
+    !rental.membershipRedeemedDays &&
+    !rental.isForPlatformUse &&
+    rental.daysCharged
       ? getLongStayDiscountRate(rental.daysCharged)
       : 0;
   const isLongStayDiscount = longStayDiscountRate > 0;
@@ -214,6 +216,13 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
               className="block w-full rounded-xl border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               Generar cotizacion
+            </Link>
+
+            <Link
+              href={`/print/rentals/${rental.id}/reservation`}
+              className="block w-full rounded-xl border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Generar reservación
             </Link>
           </div>
         </section>

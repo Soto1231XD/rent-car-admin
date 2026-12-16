@@ -580,7 +580,10 @@ function getPriceBreakdown(rental: Rental) {
 
 function getLongStayDiscount(rental: Rental) {
   const days = rental.daysCharged || 0;
-  const rate = rental.membershipRedeemedDays ? 0 : getLongStayDiscountRate(days);
+  const rate =
+    rental.membershipRedeemedDays || rental.isForPlatformUse
+      ? 0
+      : getLongStayDiscountRate(days);
 
   if (rate <= 0) {
     return null;

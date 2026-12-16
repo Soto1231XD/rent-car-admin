@@ -426,6 +426,7 @@ export type SaveRentalPayload = {
   returnAddress?: string;
   transferLocation?: string;
   transferFee?: number;
+  isForPlatformUse?: boolean;
 };
 
 export function createRental(
@@ -759,6 +760,7 @@ export type SaveQuotePayload = {
   clientFullName?: string;
   clientPhone?: string;
   clientEmail?: string;
+  isForPlatformUse?: boolean;
 };
 
 export function createQuoteResult(payload: SaveQuotePayload) {
