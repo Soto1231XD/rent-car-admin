@@ -3,22 +3,28 @@ import { formatCurrency } from "@/lib/format-currency";
 
 type Props = {
   label: string;
+  timeLabel: string;
   locationId: string;
   plazaId: string;
   address: string;
+  time: string;
   onLocationChange: (value: string) => void;
   onPlazaChange: (value: string) => void;
   onAddressChange: (value: string) => void;
+  onTimeChange: (value: string) => void;
 };
 
 export default function DeliveryPointFields({
   label,
+  timeLabel,
   locationId,
   plazaId,
   address,
+  time,
   onLocationChange,
   onPlazaChange,
   onAddressChange,
+  onTimeChange,
 }: Props) {
   const fee = getDeliveryFee(locationId, plazaId);
 
@@ -40,6 +46,21 @@ export default function DeliveryPointFields({
             </option>
           ))}
         </select>
+      </label>
+
+      <label className="block">
+        <span className="mb-1 block text-sm font-medium text-slate-700">
+          {timeLabel}
+        </span>
+        <input
+          type="time"
+          value={time}
+          onChange={(event) => onTimeChange(event.target.value)}
+          className="input"
+        />
+        <span className="mt-1 block text-xs text-slate-500">
+          Opcional: evita choques con otra renta del mismo auto el mismo día.
+        </span>
       </label>
 
       {locationId === "plaza" && (

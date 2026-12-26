@@ -84,6 +84,12 @@ export default function RentalForm({
   const [returnAddress, setReturnAddress] = useState(
     initialData?.returnAddress ?? ""
   );
+  const [deliveryTime, setDeliveryTime] = useState(
+    initialData?.deliveryTime ?? ""
+  );
+  const [returnTime, setReturnTime] = useState(
+    initialData?.returnTime ?? ""
+  );
   const deliveryFeePreview =
     getDeliveryFee(deliveryLocationId, deliveryPlazaId) +
     getDeliveryFee(returnLocationId, returnPlazaId);
@@ -597,9 +603,11 @@ export default function RentalForm({
       deliveryLocationId,
       deliveryPlazaId,
       deliveryAddress,
+      deliveryTime: deliveryTime || undefined,
       returnLocationId,
       returnPlazaId,
       returnAddress,
+      returnTime: returnTime || undefined,
     };
 
     const result =
@@ -686,15 +694,19 @@ export default function RentalForm({
         deliveryLocationId={deliveryLocationId}
         deliveryPlazaId={deliveryPlazaId}
         deliveryAddress={deliveryAddress}
+        deliveryTime={deliveryTime}
         onDeliveryLocationChange={setDeliveryLocationId}
         onDeliveryPlazaChange={setDeliveryPlazaId}
         onDeliveryAddressChange={setDeliveryAddress}
+        onDeliveryTimeChange={setDeliveryTime}
         returnLocationId={returnLocationId}
         returnPlazaId={returnPlazaId}
         returnAddress={returnAddress}
+        returnTime={returnTime}
         onReturnLocationChange={setReturnLocationId}
         onReturnPlazaChange={setReturnPlazaId}
         onReturnAddressChange={setReturnAddress}
+        onReturnTimeChange={setReturnTime}
       />
 
       <RentalPricingSummary

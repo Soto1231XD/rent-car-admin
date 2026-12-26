@@ -171,11 +171,17 @@ export default async function RentalDetailPage({ params, searchParams }: Props) 
                 value={formatDeliveryPoint(rental.deliveryLocation, rental.deliveryFee)}
               />
             )}
+            {rental.deliveryTime && (
+              <Info label="Hora de entrega" value={rental.deliveryTime} />
+            )}
             {rental.returnLocation && (
               <Info
                 label="Punto de devolución"
                 value={formatDeliveryPoint(rental.returnLocation, rental.returnFee)}
               />
+            )}
+            {rental.returnTime && (
+              <Info label="Hora de devolución" value={rental.returnTime} />
             )}
             {!!rental.transferFee && (
               <Info

@@ -45,6 +45,11 @@ export type Rental = {
   returnAddress?: string | null;
   returnFee?: number | null;
   returnLocation?: string | null;
+  // Hora de entrega/devolución (formato "HH:MM", 24h) -- opcional. Permite
+  // que otra renta del mismo auto empiece el mismo día que este termina,
+  // si no chocan los horarios (ver rental-availability.service.ts).
+  deliveryTime?: string | null;
+  returnTime?: string | null;
   // Traslado opcional (ej. aeropuerto, hotel) -- libre: cualquier nombre de
   // lugar y cualquier precio. Null/vacío = no aplica, y no aparece en el
   // contrato.

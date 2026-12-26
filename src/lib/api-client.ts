@@ -421,9 +421,11 @@ export type SaveRentalPayload = {
   deliveryLocationId?: string;
   deliveryPlazaId?: string;
   deliveryAddress?: string;
+  deliveryTime?: string;
   returnLocationId?: string;
   returnPlazaId?: string;
   returnAddress?: string;
+  returnTime?: string;
   transferLocation?: string;
   transferFee?: number;
   isForPlatformUse?: boolean;
