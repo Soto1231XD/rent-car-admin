@@ -1,6 +1,28 @@
 import { Rental, RentalSource, RenterType } from "@/types/rental";
 import { Membership } from "@/types/membership";
 
+export type ClientDiscoveryChannel =
+  | "FACEBOOK"
+  | "INSTAGRAM"
+  | "TIKTOK"
+  | "PLATAFORMA"
+  | "REFERIDO"
+  | "OTRO";
+
+// No confundir con `referredByComisionistaId` (tarifa de comisionista) --
+// esto es solo para reportar de dónde viene el cliente.
+export const CLIENT_DISCOVERY_CHANNEL_LABELS: Record<
+  ClientDiscoveryChannel,
+  string
+> = {
+  FACEBOOK: "Facebook",
+  INSTAGRAM: "Instagram",
+  TIKTOK: "TikTok",
+  PLATAFORMA: "Plataforma (Uber, Didi, Booking, Airbnb, etc.)",
+  REFERIDO: "Referido por otro cliente",
+  OTRO: "Otro",
+};
+
 export type ClientDocument = {
   id: string;
   clientId: string;
@@ -25,18 +47,11 @@ export type Client = {
   type?: RenterType;
   source: RentalSource;
   rentals?: Rental[];
-  // En getClients() (lista completa) solo viene la más reciente, y solo
-  // con id/status/renewalType -- el resumen de días (daysSummary) hay que
-  // pedirlo aparte con getMembershipResult(id) una vez elegida. En
-  // getClient(id) (ficha de un solo cliente) sí vienen completas.
   memberships?: Membership[];
-  // Si lo trajo un comisionista (y el cliente sigue siendo tipo CLIENTE),
-  // se le cobra la tarifa de comisionista en sus rentas -- ver
-  // rentals.service.ts / rental-pricing.util.ts en el backend.
   referredByComisionistaId?: string | null;
   referredByComisionista?: { id: string; fullName: string } | null;
-  // Solo viene presente en la ficha de un cliente que SÍ es comisionista
-  // (getClient(id)): los clientes que tiene asignados.
+  discoveryChannel?: ClientDiscoveryChannel | null;
+  discoveryChannelOther?: string | null;
   referredClients?: { id: string; fullName: string; phone: string }[];
   createdAt?: string;
   updatedAt?: string;

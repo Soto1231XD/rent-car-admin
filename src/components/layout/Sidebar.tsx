@@ -21,6 +21,7 @@ import {
   ReceiptText,
   ShieldCheck,
   TrendingUp,
+  TriangleAlert,
   Users,
   Wallet,
   Wrench,
@@ -72,6 +73,11 @@ const menu: (MenuLink | MenuCategory)[] = [
         name: "Mantenimiento",
         href: "/dashboard/maintenance",
         icon: Wrench,
+      },
+      {
+        name: "Bitácora de daños",
+        href: "/dashboard/car-damages",
+        icon: TriangleAlert,
       },
       {
         name: "Control de kilometraje",

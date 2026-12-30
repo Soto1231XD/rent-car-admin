@@ -10,6 +10,7 @@ import { GeneralExpense } from "@/types/general-expense";
 import { InsurancePolicy } from "@/types/insurance-policy";
 import { Lead } from "@/types/lead";
 import { Maintenance } from "@/types/maintenance";
+import { CarDamage } from "@/types/car-damage";
 import { Quote } from "@/types/quote";
 import { MonthlyBreakdownEntry } from "@/types/monthly-breakdown";
 import { Rental } from "@/types/rental";
@@ -132,6 +133,14 @@ export async function getMaintenances(): Promise<Maintenance[]> {
 
 export async function getMaintenance(id: string): Promise<Maintenance | null> {
   return request<Maintenance>(`/maintenances/${id}`);
+}
+
+export async function getCarDamages(): Promise<CarDamage[]> {
+  return (await request<CarDamage[]>("/car-damages")) ?? [];
+}
+
+export async function getCarDamage(id: string): Promise<CarDamage | null> {
+  return request<CarDamage>(`/car-damages/${id}`);
 }
 
 export async function getExtraExpenses(): Promise<ExtraExpense[]> {

@@ -6,7 +6,12 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText, Plus, Trash2, UploadCloud } from "lucide-react";
-import { Client, ClientDocument } from "@/types/client";
+import {
+  CLIENT_DISCOVERY_CHANNEL_LABELS,
+  Client,
+  ClientDiscoveryChannel,
+  ClientDocument,
+} from "@/types/client";
 import { ClientFreeDaysSummary } from "@/types/client-free-days";
 import {
   addClientDocumentResult,
@@ -69,6 +74,10 @@ const optionalPhone = z
   )
   .transform((value) => value || undefined);
 
+const DISCOVERY_CHANNEL_VALUES = Object.keys(
+  CLIENT_DISCOVERY_CHANNEL_LABELS
+) as [ClientDiscoveryChannel, ...ClientDiscoveryChannel[]];
+
 const clientSchema = z
   .object({
     fullName: z.string().min(1, "El nombre es obligatorio"),
@@ -85,6 +94,10 @@ const clientSchema = z
       .string()
       .optional()
       .transform((value) => value || null),
+    discoveryChannel: z
+      .union([z.enum(DISCOVERY_CHANNEL_VALUES), z.literal("")])
+      .optional(),
+    discoveryChannelOther: optionalText,
   })
   .superRefine((data, ctx) => {
     // La identificación es obligatoria salvo para comisionistas.
@@ -236,11 +249,17 @@ export default function ClientForm({
       notes: initialData?.notes ?? "",
       birthDate: formatDateInput(initialData?.birthDate),
       referredByComisionistaId: initialData?.referredByComisionistaId ?? "",
+      discoveryChannel: initialData?.discoveryChannel ?? "",
+      discoveryChannelOther: initialData?.discoveryChannelOther ?? "",
     },
   });
 
   const selectedType = useWatch({ control, name: "type" });
   const isCommissioner = selectedType === "COMISIONISTA";
+  const selectedDiscoveryChannel = useWatch({
+    control,
+    name: "discoveryChannel",
+  });
 
   const onInvalid = () => {
     const message = "Revisa los campos marcados antes de guardar el cliente.";
@@ -258,6 +277,11 @@ export default function ClientForm({
       referredByComisionistaId: data.type === "COMISIONISTA"
         ? null
         : data.referredByComisionistaId,
+      discoveryChannel: data.discoveryChannel || undefined,
+      discoveryChannelOther:
+        data.discoveryChannel === "OTRO"
+          ? data.discoveryChannelOther
+          : undefined,
     };
 
     const result =
@@ -496,6 +520,35 @@ export default function ClientForm({
           <Field label="Fecha de nacimiento" error={errors.birthDate?.message}>
             <input type="date" {...register("birthDate")} className="input" />
           </Field>
+
+          <Field
+            label="¿Cómo se enteró de nosotros?"
+            error={errors.discoveryChannel?.message}
+          >
+            <select {...register("discoveryChannel")} className="input">
+              <option value="">Sin especificar</option>
+              {Object.entries(CLIENT_DISCOVERY_CHANNEL_LABELS).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                )
+              )}
+            </select>
+          </Field>
+
+          {selectedDiscoveryChannel === "OTRO" && (
+            <Field
+              label="Especifica el medio"
+              error={errors.discoveryChannelOther?.message}
+            >
+              <input
+                {...register("discoveryChannelOther")}
+                className="input"
+                placeholder="Ej. volante, evento, otra red social..."
+              />
+            </Field>
+          )}
 
           <div className="md:col-span-2">
             <span className="mb-1 block text-sm font-medium text-slate-700">

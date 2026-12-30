@@ -6,6 +6,7 @@ import { getAssetUrl } from "@/lib/assets";
 import { isWithinHours } from "@/lib/time";
 import DeleteResourceButton from "@/components/ui/DeleteResourceButton";
 import { Rental, RentalStatus } from "@/types/rental";
+import { CLIENT_DISCOVERY_CHANNEL_LABELS } from "@/types/client";
 import { formatCarLabel } from "@/lib/car-label";
 import { formatCurrency } from "@/lib/format-currency";
 import { formatMembershipNumber } from "@/lib/membership-number";
@@ -141,6 +142,16 @@ export default async function ClientDetailPage({ params, searchParams }: Props) 
                   >
                     {client.referredByComisionista.fullName}
                   </Link>
+                }
+              />
+            )}
+            {client.discoveryChannel && (
+              <Info
+                label="Cómo se enteró"
+                value={
+                  client.discoveryChannel === "OTRO"
+                    ? client.discoveryChannelOther || "Otro"
+                    : CLIENT_DISCOVERY_CHANNEL_LABELS[client.discoveryChannel]
                 }
               />
             )}

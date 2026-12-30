@@ -40,6 +40,7 @@ function getStyles(status: string) {
     case "EN PROGRESO":
     case "EN_PROGRESO":
     case "IN_PROGRESS":
+    case "EN_REPARACION":
     case "CONTACTADA":
       return "bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200";
 
@@ -103,6 +104,8 @@ function formatLabel(status: string) {
       return "En progreso";
     case "EN_PROGRESO":
       return "En progreso";
+    case "EN_REPARACION":
+      return "En reparación";
 
     case "CANCELLED":
       return "Cancelado";

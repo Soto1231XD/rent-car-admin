@@ -7,6 +7,7 @@ import FormAlert from "@/components/ui/FormAlert";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import {
   deleteAveoEntryResult,
+  deleteCarDamageResult,
   deleteCarResult,
   deleteCashFundMovementResult,
   deleteClientResult,
@@ -26,6 +27,7 @@ type ResourceType =
   | "client"
   | "rental"
   | "maintenance"
+  | "carDamage"
   | "extraExpense"
   | "insurancePolicy"
   | "generalExpense"
@@ -47,6 +49,7 @@ const deleteByType = {
   client: deleteClientResult,
   rental: deleteRentalResult,
   maintenance: deleteMaintenanceResult,
+  carDamage: deleteCarDamageResult,
   extraExpense: deleteExtraExpenseResult,
   insurancePolicy: deleteInsurancePolicyResult,
   generalExpense: deleteGeneralExpenseResult,
@@ -62,6 +65,7 @@ const labels: Record<ResourceType, string> = {
   client: "cliente",
   rental: "renta",
   maintenance: "mantenimiento",
+  carDamage: "registro de daño",
   extraExpense: "gasto extra",
   insurancePolicy: "póliza",
   generalExpense: "gasto",

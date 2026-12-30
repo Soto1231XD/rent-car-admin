@@ -14,6 +14,7 @@ import { CashFundMovement, CashFundMovementType } from "@/types/cash-fund";
 import { Lead, LeadStatus } from "@/types/lead";
 import { ClientFreeDaysSummary } from "@/types/client-free-days";
 import { Maintenance, MaintenanceFieldHistory } from "@/types/maintenance";
+import { CarDamage } from "@/types/car-damage";
 import { Quote } from "@/types/quote";
 import { Rental, RenterType } from "@/types/rental";
 import { getStoredToken } from "@/lib/auth";
@@ -234,6 +235,8 @@ export type SaveClientPayload = {
   birthDate?: string;
   type?: string;
   referredByComisionistaId?: string | null;
+  discoveryChannel?: string;
+  discoveryChannelOther?: string;
 };
 
 export function createClient(
@@ -528,6 +531,39 @@ export function deleteMaintenanceResult(id: string) {
 
 export function getMaintenanceHistoryResult(id: string) {
   return requestResult<MaintenanceFieldHistory[]>(`/maintenances/${id}/history`);
+}
+
+export type SaveCarDamagePayload = {
+  carId: string;
+  date: string;
+  damagedPart: string;
+  description?: string;
+  blocksRental?: boolean;
+  status?: string;
+  notes?: string;
+};
+
+export function createCarDamageResult(payload: SaveCarDamagePayload) {
+  return requestResult<CarDamage>("/car-damages", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCarDamageResult(
+  id: string,
+  payload: SaveCarDamagePayload
+) {
+  return requestResult<CarDamage>(`/car-damages/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCarDamageResult(id: string) {
+  return requestResult<CarDamage>(`/car-damages/${id}`, {
+    method: "DELETE",
+  });
 }
 
 export type SaveExtraExpensePayload = {
